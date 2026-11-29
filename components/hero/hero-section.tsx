@@ -1,15 +1,15 @@
-// components/hero/hero-section.tsx — Hero section housing headline, subline, CTAs, and live scripted DemoWorkspace (Part 4.3)
+// components/hero/hero-section.tsx — Hero: inked headline, subline, CTAs, and the live scripted DemoWorkspace (Part 4.3)
 'use client';
 
 import React from 'react';
-import dynamic from 'next/dynamic';
 import type { Scenario } from '@/lib/config-schema';
 import type { Messages } from '@/lib/config-loader';
-
-const DemoWorkspace = dynamic(
-  () => import('./demo-workspace').then((mod) => mod.DemoWorkspace),
-  { ssr: true }
-);
+import { InkHeading } from '../motion/ink-heading';
+import { Reveal } from '../motion/reveal';
+import { AnnotationMark } from '../annotations/annotation-mark';
+import { useNotebook } from '../notebook-context';
+import { useUi } from '../ui-messages-context';
+import { DemoWorkspace } from './demo-workspace';
 
 export interface HeroSectionProps {
   scenarios: Scenario[];
@@ -26,47 +26,59 @@ export function HeroSection({
   showScriptedTag,
   allowCustomInput,
 }: HeroSectionProps) {
+  const { isRtl } = useNotebook();
+  const ui = useUi();
+
   return (
     <section
       id="demo"
       aria-labelledby="hero-headline"
-      className="relative pt-10 pb-20 sm:pt-14 sm:pb-28 px-[var(--side-margin)] max-w-[var(--container-max)] mx-auto"
+      className="relative pt-10 pb-20 sm:pt-16 sm:pb-28 px-[var(--side-margin)] max-w-[var(--container-max)] mx-auto"
     >
-      {/* Headline & subline above the live demo workspace */}
-      <div className="max-w-3xl mb-8 sm:mb-10">
-        <h1
-          id="hero-headline"
-          className="font-serif text-[length:var(--text-display)] leading-[var(--leading-display)] tracking-tight text-[var(--color-ink)]"
-        >
-          <span>{messages.headlineBefore}</span>
-          <em className="italic font-normal text-[var(--color-ink-blue)]">
-            {messages.headlineItalic}
-          </em>
-          <span>{messages.headlineAfter}</span>
-        </h1>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-8 items-end mb-10 sm:mb-14">
+        <div className="lg:col-span-9">
+          <InkHeading
+            as="h1"
+            id="hero-headline"
+            immediate
+            seed={23}
+            before={messages.headlineBefore}
+            italic={messages.headlineItalic}
+            after={messages.headlineAfter}
+            className="text-[length:var(--text-display)] leading-[1.02] tracking-[-0.02em]"
+          />
 
-        <p className="mt-4 font-sans text-lg sm:text-xl text-[var(--color-ink-muted)] leading-relaxed">
-          {messages.subline}
-        </p>
+          <Reveal delay={420}>
+            <p className="mt-6 sm:mt-8 max-w-xl font-sans text-lg sm:text-xl text-[var(--color-ink-muted)] leading-relaxed">
+              {messages.subline}
+            </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <a
-            href="#start-free-cta"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-[2px] bg-[var(--color-ink-blue)] text-[var(--color-card)] font-sans text-sm font-medium shadow-xs hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink-blue)]"
-          >
-            {messages.primaryCta}
-          </a>
-          <a
-            href="#limits"
-            className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm text-[var(--color-ink-blue)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-[var(--color-ink-blue)]"
-          >
-            <span>{messages.secondaryLink}</span>
-            <span aria-hidden="true">↓</span>
-          </a>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <a
+                href="#start-free-cta"
+                className="fn-press group inline-flex items-center gap-2 px-6 py-3 rounded-[3px] bg-[var(--color-ink-blue)] text-[var(--color-card)] font-sans text-base font-medium shadow-[0_10px_24px_-14px_var(--color-ink-blue)] hover:opacity-95"
+              >
+                {messages.primaryCta}
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5">→</span>
+              </a>
+              <a
+                href="#limits"
+                className="inline-flex items-center gap-1.5 font-mono text-sm text-[var(--color-ink-blue)] underline decoration-dotted underline-offset-[6px] hover:decoration-solid"
+              >
+                <span>{messages.secondaryLink}</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Margin note pointing down into the workspace (desktop only, decorative) */}
+        <div aria-hidden="true" className="hidden lg:flex lg:col-span-3 flex-col items-end gap-1 pb-2 text-[var(--color-ink-blue)]">
+          <span className="font-mono text-xs -rotate-2">{ui.hero.scrollHint}</span>
+          <AnnotationMark kind="arrow" seed={41} width={70} height={58} color="ink-blue" flipRtl={!isRtl} />
         </div>
       </div>
 
-      {/* Live scripted demo workspace */}
       <DemoWorkspace
         scenarios={scenarios}
         messages={messages}
@@ -77,4 +89,3 @@ export function HeroSection({
     </section>
   );
 }
-

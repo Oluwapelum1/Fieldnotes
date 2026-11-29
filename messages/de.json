@@ -215,5 +215,145 @@
     "linkAccessibility": "Erklärung zur Barrierefreiheit (WCAG 2.2 AA)",
     "linkSecurityTxt": "Sicherheitsproblem melden (security.txt)",
     "lastUpdatedPrefix": "Stand:"
+  },
+  "ui": {
+    "meta": {
+      "title": "Sieh genau, was es tut, bevor du dich anmeldest",
+      "description": "Ein KI-Arbeitsbereich, der zeigt, belegt und ehrlich bleibt: Sieh dir einen Beispiellauf an, öffne jeden Schritt, lies die bekannten Grenzen und erfahre, wohin deine Daten gehen.",
+      "ogAlt": "Fieldnotes — ein Laborbuch, das seine Arbeit zeigt"
+    },
+    "common": {
+      "sampleTitle": "Beispieldaten aus der Vorlage. Vor dem Launch in der Konfiguration ersetzen.",
+      "close": "Schließen",
+      "selected": "Ausgewählt",
+      "backHome": "Zurück zum Notizbuch"
+    },
+    "header": {
+      "settings": "Einstellungen",
+      "settingsLabel": "Notizbuch-Einstellungen",
+      "themeLabel": "Design",
+      "menu": "Menü"
+    },
+    "hero": {
+      "playbackLabel": "Wiedergabesteuerung der Demo",
+      "speedLabel": "Wiedergabegeschwindigkeit {speed}x",
+      "stepLabel": "Schritt {n}",
+      "cardLabel": "Karte",
+      "configError": "Die Demo-Szenarien konnten nicht geladen werden.",
+      "measuredLocally": "Lokal gemessen: {lines} Zeilen · {words} Wörter · {chars} Zeichen",
+      "structurePreview": "Vorschau der Strukturschritte",
+      "exampleChips": "Beispiel-Chips aus dem echten Produkt",
+      "scrollHint": "Scrolle, um es arbeiten zu sehen"
+    },
+    "beforeAfter": {
+      "replaySweep": "Sortierung wiederholen",
+      "scrubLabel": "Stapel ↔ Plan",
+      "sortedPercent": "{percent}% sortiert",
+      "routedTo": "Abgelegt unter {group}"
+    },
+    "constellation": {
+      "clickHint": "Wähle einen Connector, um seinen genauen Umfang zu lesen",
+      "categoriesLabel": "Integrationskategorien",
+      "all": "Alle ({count})",
+      "pausePulses": "Signalimpulse pausieren",
+      "resumePulses": "Signalimpulse fortsetzen",
+      "ledgerHeading": "Berechtigungsliste ({count})",
+      "diagramLabel": "Karte der Integrationen, die sich mit deinem Arbeitsbereich verbinden",
+      "honestNote": "Jeder Connector ist optional und auf das hier Aufgeführte beschränkt."
+    },
+    "limits": {
+      "statusLimitation": "Prüfen · Grenze",
+      "statusPlanned": "Geplant",
+      "statusFixed": "Behoben",
+      "reportPrompt": "Beschreibe den Grenzfall, den du gefunden hast:",
+      "reportPlaceholder": "z. B. ein gedrehter Tabellenkopf in einem PDF-Export…",
+      "reportSubmit": "E-Mail-Entwurf öffnen",
+      "reportHint": "Öffnet deine E-Mail-App mit dieser Notiz. Diese Seite sendet nichts."
+    },
+    "dataJourney": {
+      "deletionHeading": "So funktioniert das Löschen",
+      "deletionBody": "Sende eine Anfrage und der Arbeitsbereich für {region} wird gelöscht. Live-Daten verschwinden sofort; verschlüsselte Backups laufen innerhalb von 7 Tagen aus.",
+      "exportHeading": "So funktioniert der Export",
+      "exportBody": "Sende eine Anfrage und du erhältst jeden Lauf, jeden Quellen-Chip und jedes Schrittprotokoll für {region} als JSON und Markdown.",
+      "sendRequest": "Anfrage senden",
+      "activeParameters": "Aktive Parameter",
+      "regionLabel": "Region",
+      "retentionLabel": "Aufbewahrung",
+      "retentionDays": "{days} Tage",
+      "subprocessorsLabel": "Unterauftragsverarbeiter",
+      "stageLabel": "Station {n} von {total}"
+    },
+    "calculator": {
+      "formula": "Monatlich brutto = Team × Std./Woche × Satz × 4,33 × [0,60 … 1,00]",
+      "summaryTitle": "Fieldnotes-Wertschätzung",
+      "summaryTeam": "Teamgröße",
+      "summaryHours": "Gesparte Stunden pro Person und Woche",
+      "summaryRate": "Stundenkosten",
+      "summaryPlan": "Tarif",
+      "copyFailed": "Kopieren fehlgeschlagen. Markiere die Zahlen und kopiere sie von Hand."
+    },
+    "pricing": {
+      "billingLabel": "Abrechnungszeitraum",
+      "currencyLabel": "Währung der Preise",
+      "capability": "Funktion",
+      "compareHint": "Im Vergleich: {plan}",
+      "notIncluded": "Nicht enthalten"
+    },
+    "changelog": {
+      "filterLabel": "Updates filtern",
+      "tagNew": "Neu",
+      "tagImproved": "Verbessert",
+      "tagFixed": "Behoben"
+    },
+    "faq": {
+      "listLabel": "Häufige Fragen",
+      "writing": "Antwort wird geschrieben"
+    },
+    "sourceChip": {
+      "unknownExplanation": "Zur menschlichen Prüfung markiert: Keine Zeile der Eingabe nennt diesen Wert.",
+      "inferredExplanation": "Aus diesen Zeilen abgeleitet, nicht ausdrücklich genannt."
+    },
+    "cta": {
+      "planLabel": "Tarif",
+      "billingLabel": "Abrechnung",
+      "billingMonthly": "Monatlich",
+      "billingYearly": "Jährlich (−{discount}%)",
+      "reset": "Neu beginnen",
+      "demoMode": "Demo-Modus: Es ist kein Anmelde-Endpoint konfiguriert, daher wurde nichts gesendet. Setze formEndpoint in config/site.json, um live zu gehen.",
+      "successPlan": "Tarif: {plan}"
+    },
+    "footer": {
+      "linkDemo": "Live-Demo",
+      "linkLimits": "Bekannte Grenzen",
+      "linkPricing": "Preise & Rechner",
+      "linkSubprocessors": "Liste der Unterauftragsverarbeiter",
+      "linkRequestDeletion": "Datenlöschung anfordern",
+      "linkExport": "Arbeitsbereich exportieren",
+      "languageLabel": "Sprache",
+      "currencyLabel": "Währung",
+      "backToTop": "Nach oben"
+    },
+    "privacy": {
+      "templateNotice": "Hinweis zur Vorlage: Diese Seite enthält auszufüllende Felder und Beispiel-Unterauftragsverarbeiter. Lass jede Aussage zu Daten und Sicherheit vor der Veröffentlichung von qualifizierter Rechtsberatung prüfen.",
+      "securityHeading": "Ein Sicherheitsproblem melden",
+      "securityBody": "Eine Schwachstelle oder einen Fehler im Umgang mit Daten gefunden? Schreib unserem Sicherheitskontakt an {email}. Ersetze vor dem Launch die Platzhalter in public/.well-known/security.txt durch echte Kontakt- und Schlüsseldaten.",
+      "a11yBody": "Fieldnotes ist für WCAG-2.2-AA-Farbkontrast, vollständige Tastaturbedienung und reduzierte Bewegung in den Notizbüchern Papier und Nacht gestaltet. Jede handgezeichnete Markierung ist dekorativ und mit Klartext ergänzt. Wenn dich etwas behindert, schreib uns an {email}."
+    },
+    "structure": {
+      "notice": "Diese Demo ist geskriptet und kann deinen Text daher nicht lesen. So würde das echte Produkt ihn zeigen: Schritte, Quellen und alles, worin es unsicher ist.",
+      "countLabel": "Struktur zählen",
+      "countDetail": "{lines} Zeilen, {words} Wörter lokal gemessen",
+      "boundaryLabel": "Randmarken",
+      "boundaryMany": "Zeile 1 und Zeile {last} markiert",
+      "boundaryOne": "Zeile 1 markiert",
+      "previewLabel": "Vorschau des echten Produkts",
+      "previewDetail": "Platzhalterkarten zeigen, wie Schritte, Quellen-Chips und Hinweise erscheinen",
+      "chipLine": "Zeile 1",
+      "chipLineDesc": "Beispiel-Quellen-Chip, der auf deine erste Zeile zeigt",
+      "chipInferred": "abgeleitet",
+      "chipInferredDesc": "Beispiel-Hinweis, wenn zwei Zeilen kombiniert werden",
+      "chipCheck": "prüfen",
+      "chipCheckDesc": "Beispiel-Rotstift-Hinweis, wenn eine Zahl oder ein Datum geprüft werden muss"
+    }
   }
 }

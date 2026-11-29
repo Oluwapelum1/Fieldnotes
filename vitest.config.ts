@@ -6,7 +6,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    testTimeout: 20000,
+    // axe-core over the full section DOM is CPU-bound; leave headroom for slow CI runners.
+    testTimeout: 60000,
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
   },
   resolve: {

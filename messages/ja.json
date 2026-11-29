@@ -215,6 +215,145 @@
     "linkAccessibility": "アクセシビリティ方針 (WCAG 2.2 AA)",
     "linkSecurityTxt": "脆弱性の報告 (security.txt)",
     "lastUpdatedPrefix": "最終更新日:"
+  },
+  "ui": {
+    "meta": {
+      "title": "登録する前に、何をするのかを正確に見る",
+      "description": "作業を見せ、出典を示し、正直であるAIワークスペース。サンプル実行を見て、各ステップを開き、既知の制限を読み、データの行き先を確認できます。",
+      "ogAlt": "Fieldnotes — 作業を見せるラボノート"
+    },
+    "common": {
+      "sampleTitle": "テンプレートに含まれるサンプルデータです。公開前に設定で置き換えてください。",
+      "close": "閉じる",
+      "selected": "選択中",
+      "backHome": "ノートに戻る"
+    },
+    "header": {
+      "settings": "設定",
+      "settingsLabel": "ノートの設定",
+      "themeLabel": "テーマ",
+      "menu": "メニュー"
+    },
+    "hero": {
+      "playbackLabel": "デモの再生コントロール",
+      "speedLabel": "再生速度 {speed}x",
+      "stepLabel": "ステップ {n}",
+      "cardLabel": "カード",
+      "configError": "デモのシナリオを読み込めませんでした。",
+      "measuredLocally": "ブラウザ内で計測：{lines} 行 · {words} 語 · {chars} 文字",
+      "structurePreview": "構造ステップのプレビュー",
+      "exampleChips": "実際の製品で表示されるチップの例",
+      "scrollHint": "スクロールして動作を見る"
+    },
+    "beforeAfter": {
+      "replaySweep": "仕分けをもう一度",
+      "scrubLabel": "山積み ↔ 計画",
+      "sortedPercent": "{percent}% 仕分け済み",
+      "routedTo": "{group} に分類"
+    },
+    "constellation": {
+      "clickHint": "コネクタを選ぶと正確な権限範囲を確認できます",
+      "categoriesLabel": "連携のカテゴリ",
+      "all": "すべて（{count}）",
+      "pausePulses": "信号パルスを一時停止",
+      "resumePulses": "信号パルスを再開",
+      "ledgerHeading": "権限一覧（{count}）",
+      "diagramLabel": "ワークスペースにつながる連携の図",
+      "honestNote": "どのコネクタも任意で、ここに記載した範囲に限られます。"
+    },
+    "limits": {
+      "statusLimitation": "要確認 · 制限",
+      "statusPlanned": "対応予定",
+      "statusFixed": "修正済み",
+      "reportPrompt": "見つけたエッジケースを説明してください：",
+      "reportPlaceholder": "例：PDFの回転した表の見出し…",
+      "reportSubmit": "メールの下書きを開く",
+      "reportHint": "このメモを入れてメールアプリを開きます。このページからは何も送信されません。"
+    },
+    "dataJourney": {
+      "deletionHeading": "削除のしくみ",
+      "deletionBody": "リクエストを送ると {region} のワークスペースが削除されます。稼働中のデータはすぐに消え、暗号化バックアップは7日以内に消去されます。",
+      "exportHeading": "エクスポートのしくみ",
+      "exportBody": "リクエストを送ると、{region} のすべての実行・出典チップ・ステップログを JSON と Markdown で受け取れます。",
+      "sendRequest": "リクエストを送る",
+      "activeParameters": "現在の設定",
+      "regionLabel": "リージョン",
+      "retentionLabel": "保存期間",
+      "retentionDays": "{days} 日",
+      "subprocessorsLabel": "再委託先",
+      "stageLabel": "ステージ {n} / {total}"
+    },
+    "calculator": {
+      "formula": "月間総額 = チーム × 週あたり時間 × 時給 × 4.33 × [0.60 … 1.00]",
+      "summaryTitle": "Fieldnotes の価値の試算",
+      "summaryTeam": "チーム人数",
+      "summaryHours": "1人あたり週の削減時間",
+      "summaryRate": "時給コスト",
+      "summaryPlan": "プラン",
+      "copyFailed": "コピーできませんでした。数値を選択して手動でコピーしてください。"
+    },
+    "pricing": {
+      "billingLabel": "請求サイクル",
+      "currencyLabel": "価格の通貨",
+      "capability": "機能",
+      "compareHint": "比較中：{plan}",
+      "notIncluded": "含まれません"
+    },
+    "changelog": {
+      "filterLabel": "更新を絞り込む",
+      "tagNew": "新機能",
+      "tagImproved": "改善",
+      "tagFixed": "修正"
+    },
+    "faq": {
+      "listLabel": "よくある質問",
+      "writing": "回答を書いています"
+    },
+    "sourceChip": {
+      "unknownExplanation": "人による確認が必要：入力のどの行にもこの値は書かれていません。",
+      "inferredExplanation": "明記されてはおらず、これらの行から推測しました。"
+    },
+    "cta": {
+      "planLabel": "プラン",
+      "billingLabel": "請求",
+      "billingMonthly": "月払い",
+      "billingYearly": "年払い（−{discount}%）",
+      "reset": "やり直す",
+      "demoMode": "デモモード：登録用エンドポイントが設定されていないため、何も送信されていません。公開するには config/site.json の formEndpoint を設定してください。",
+      "successPlan": "プラン：{plan}"
+    },
+    "footer": {
+      "linkDemo": "ライブデモ",
+      "linkLimits": "既知の制限",
+      "linkPricing": "料金と計算ツール",
+      "linkSubprocessors": "再委託先一覧",
+      "linkRequestDeletion": "データ削除をリクエスト",
+      "linkExport": "ワークスペースをエクスポート",
+      "languageLabel": "言語",
+      "currencyLabel": "通貨",
+      "backToTop": "ページの先頭へ"
+    },
+    "privacy": {
+      "templateNotice": "テンプレートに関する注意：このページには記入欄とサンプルの再委託先が含まれます。公開前に、データとセキュリティに関するすべての記述を有資格の法律専門家に確認してもらってください。",
+      "securityHeading": "セキュリティ上の問題を報告する",
+      "securityBody": "脆弱性やデータの取り扱いに関する不具合を見つけたら、セキュリティ窓口 {email} までご連絡ください。公開前に public/.well-known/security.txt の仮の値を実際の連絡先と鍵の情報に置き換えてください。",
+      "a11yBody": "Fieldnotes は、ペーパーとナイトの両方のノートで、WCAG 2.2 AA の色コントラスト、キーボードだけでの操作、動きの軽減に対応するよう設計されています。手描きのマークはすべて装飾で、必ずテキストが添えられています。利用に支障があれば {email} までお知らせください。"
+    },
+    "structure": {
+      "notice": "このデモはスクリプトで動いているため、あなたのテキストは読めません。実際の製品なら、ステップ、出典、確信のない点をこのように表示します。",
+      "countLabel": "構造を数える",
+      "countDetail": "ブラウザ内で {lines} 行・{words} 語を計測",
+      "boundaryLabel": "境界マーク",
+      "boundaryMany": "1 行目と {last} 行目を強調",
+      "boundaryOne": "1 行目を強調",
+      "previewLabel": "実際の製品のプレビュー",
+      "previewDetail": "ステップ・出典チップ・注意書きの表示例を示すカード",
+      "chipLine": "1 行目",
+      "chipLineDesc": "最初の行を指す出典チップの例",
+      "chipInferred": "推測",
+      "chipInferredDesc": "2 行を組み合わせたときの推測バッジの例",
+      "chipCheck": "要確認",
+      "chipCheckDesc": "数値や日付の確認が必要なときの赤鉛筆の注意書きの例"
+    }
   }
 }
-

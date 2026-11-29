@@ -15,6 +15,7 @@ import { SourceChip } from '../chips/source-chip';
 import { ShowYourWorkPanel } from '../show-your-work/show-your-work-panel';
 import { AnnotationMark } from '../annotations/annotation-mark';
 import { SampleTag } from '../annotations/sample-tag';
+import { fill, useUi } from '../ui-messages-context';
 
 export interface DemoWorkspaceProps {
   scenarios: Scenario[];
@@ -34,6 +35,7 @@ export function DemoWorkspace({
   initialShowWork = false,
 }: DemoWorkspaceProps) {
   const { motion, isRtl } = useNotebook();
+  const ui = useUi();
 
   // Safely fallback to scenario 0 if anything is malformed
   const validScenarios = useMemo(
@@ -64,8 +66,12 @@ export function DemoWorkspace({
 
   // Custom input structure-only mode
   const [customModeOpen, setCustomModeOpen] = useState<boolean>(false);
-  const [customText, setCustomText] = useState<string>(
-    'Customer: Our March invoice includes an extra fee.\nSupport: Checking the billing log now.\nBilling: Found a duplicate line item; issuing a credit note today.'
+  // Seed the custom box with the first scenario's opening lines so it is always in the page language.
+  const [customText, setCustomText] = useState<string>(() =>
+    (validScenarios[0]?.inputBlocks ?? [])
+      .slice(0, 3)
+      .map((b) => `${b.author}: ${b.text}`)
+      .join('\n')
   );
   const [customResult, setCustomResult] = useState<StructureOnlyResult | null>(null);
 
@@ -234,7 +240,6 @@ export function DemoWorkspace({
         for (const entry of entries) {
           if (
             entry.isIntersecting &&
-            entry.intersectionRatio >= 0.6 &&
             !hasAutoplayedRef.current &&
             motion === 'full'
           ) {
@@ -243,7 +248,8 @@ export function DemoWorkspace({
           }
         }
       },
-      { threshold: [0.6] }
+      // The workspace is often taller than the viewport, so trigger at 30% rather than 60%.
+      { threshold: [0.3] }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -288,7 +294,7 @@ export function DemoWorkspace({
   const handleCustomSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     stopRaf();
-    const res = runStructureOnlyPass(customText);
+    const res = runStructureOnlyPass(customText, ui.structure);
     setCustomResult(res);
     setStatus('custom');
   };
@@ -299,7 +305,7 @@ export function DemoWorkspace({
         role="alert"
         className="p-6 rounded-[2px] border border-[var(--color-red-pencil)] bg-[var(--color-card)] text-[var(--color-ink)]"
       >
-        Scenario configuration could not be loaded.
+        {ui.hero.configError}
       </div>
     );
   }
@@ -397,7 +403,7 @@ export function DemoWorkspace({
         {/* Accessible playback & Show your work controls */}
         <div
           role="toolbar"
-          aria-label="Demo playback controls"
+          aria-label={ui.hero.playbackLabel}
           className="flex flex-wrap items-center gap-2"
         >
           <button
@@ -429,7 +435,7 @@ export function DemoWorkspace({
           <button
             type="button"
             onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
-            aria-label={`Playback speed ${speed}x`}
+            aria-label={fill(ui.hero.speedLabel, { speed })}
             className="px-2 py-1 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-card)] font-mono text-xs tabular-nums text-[var(--color-ink)] hover:border-[var(--color-ink-blue)] focus-visible:outline-2 focus-visible:outline-[var(--color-ink-blue)]"
           >
             {speed === 1 ? messages.controls.speed1x : messages.controls.speed2x}
@@ -526,7 +532,7 @@ export function DemoWorkspace({
             </span>
           </div>
 
-          <div className="flex flex-row lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0">
+          <div className="flex flex-row lg:flex-col gap-2 overflow-x-auto snap-x pb-1 lg:pb-0 -mx-1 px-1 [scrollbar-width:thin]">
             {validScenarios.map((scen, idx) => {
               const isSelected = !customModeOpen && idx === selectedIdx;
               return (
@@ -536,7 +542,7 @@ export function DemoWorkspace({
                   type="button"
                   onClick={() => startRun(idx)}
                   aria-pressed={isSelected}
-                  className={`text-start px-3 py-2 rounded-[2px] border font-sans text-xs sm:text-sm leading-snug transition-colors shrink-0 lg:shrink focus-visible:outline-2 focus-visible:outline-[var(--color-ink-blue)] ${isSelected
+                  className={`text-start px-3 py-2 rounded-[2px] border font-sans text-xs sm:text-sm leading-snug transition-colors shrink-0 lg:shrink snap-start fn-press ${isSelected
                       ? 'border-2 border-[var(--color-ink-blue)] bg-[var(--color-card-elevated)] font-medium text-[var(--color-ink)]'
                       : 'border-[var(--color-border-warm)] bg-[var(--color-card)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
                     }`}
@@ -562,7 +568,7 @@ export function DemoWorkspace({
                   } else {
                     stopRaf();
                     setCustomModeOpen(true);
-                    const initialPass = runStructureOnlyPass(customText);
+                    const initialPass = runStructureOnlyPass(customText, ui.structure);
                     setCustomResult(initialPass);
                     setStatus('custom');
                   }
@@ -590,6 +596,7 @@ export function DemoWorkspace({
                   id="demo-custom-textarea"
                   rows={5}
                   value={customText}
+                  maxLength={20000}
                   onChange={(e) => setCustomText(e.target.value)}
                   placeholder={messages.customInputPlaceholder}
                   className="w-full p-3 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-page)] font-mono text-xs text-[var(--color-ink)] focus:outline-2 focus:outline-[var(--color-ink-blue)]"
@@ -626,14 +633,17 @@ export function DemoWorkspace({
               >
                 <p className="font-medium">{customResult.honestNotice}</p>
                 <p className="mt-1 font-mono text-xs text-[var(--color-ink-muted)]">
-                  Measured locally: {customResult.lineCount} lines ·{' '}
-                  {customResult.wordCount} words · {customResult.charCount} characters
+                  {fill(ui.hero.measuredLocally, {
+                    lines: customResult.lineCount,
+                    words: customResult.wordCount,
+                    chars: customResult.charCount,
+                  })}
                 </p>
               </div>
 
               <div className="p-3.5 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-page)]">
                 <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ink-muted)] mb-2">
-                  Structure steps preview
+                  {ui.hero.structurePreview}
                 </h4>
                 <ol className="space-y-2 font-mono text-xs">
                   {customResult.placeholderSteps.map((st, idx) => (
@@ -654,7 +664,7 @@ export function DemoWorkspace({
 
               <div className="p-3.5 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-page)]">
                 <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ink-muted)] mb-2">
-                  Example chips shown in live product
+                  {ui.hero.exampleChips}
                 </h4>
                 <div className="space-y-2 text-xs">
                   {customResult.placeholderChips.map((ch) => (
@@ -757,7 +767,7 @@ export function DemoWorkspace({
             {/* Output pane (7 columns on md+), aria-busy while running */}
             <div
               aria-busy={status === 'running'}
-              className="md:col-span-7 p-4 flex flex-col justify-between min-h-[360px]"
+              className="md:col-span-7 p-4 flex flex-col min-h-[360px]"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -791,7 +801,7 @@ export function DemoWorkspace({
                             {card.title}
                           </h4>
                           <span className="font-mono text-[10px] text-[var(--color-ink-muted)] uppercase">
-                            card 0{cardIdx + 1}
+                            {ui.hero.cardLabel} 0{cardIdx + 1}
                           </span>
                         </div>
 
@@ -834,7 +844,7 @@ export function DemoWorkspace({
                                   <>
                                     {stepNumber > 0 && (
                                       <span
-                                        title={`Step ${stepNumber}`}
+                                        title={fill(ui.hero.stepLabel, { n: stepNumber })}
                                         className="inline-flex items-center justify-center ms-1 px-1 font-mono text-[10px] rounded-[2px] bg-[var(--color-ink-blue-soft)] text-[var(--color-ink-blue)]"
                                       >
                                         #{stepNumber}

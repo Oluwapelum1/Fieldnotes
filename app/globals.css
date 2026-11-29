@@ -1,4 +1,4 @@
-/* app/globals.css — Global stylesheet importing Tailwind CSS v4, Fieldnotes tokens, graph-paper grid, and highlighter stripe */
+/* app/globals.css — Tailwind v4, Fieldnotes tokens, graph-paper grid, highlighter stripe and the motion system */
 @import "tailwindcss";
 @import "../config/tokens.css";
 
@@ -8,20 +8,61 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+  }
+
+  html[data-motion="full"],
+  html[data-motion="calm"] {
     scroll-behavior: smooth;
   }
 
   body {
     min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
     font-size: var(--text-body);
     line-height: var(--leading-body);
     background-color: var(--color-page);
     color: var(--color-ink);
   }
 
-  /* 24px engineering graph-paper grid drawn on a single fixed pseudo-element that never repaints on scroll (Part 2.3) */
+  /* Anchored sections clear the 64px sticky header */
+  [id] {
+    scroll-margin-top: 84px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible, consistent keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid var(--color-ink-blue);
+    outline-offset: 2px;
+  }
+
+  button, [role="button"], summary, select, label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Tabular figures for every mono number column */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 24px engineering graph-paper grid on one fixed pseudo-element (never repaints on scroll) */
   body::before {
     content: "";
     position: fixed;
@@ -40,26 +81,61 @@
       24px 24px;
   }
 
-  /* Optional desktop pointer spotlight grid (160px radius, off on touch, Calm, and Off) */
-  html[data-motion="full"] body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--color-ink-blue-soft) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-ink-blue-soft) 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: radial-gradient(
-      160px circle at var(--spotlight-x, -999px) var(--spotlight-y, -999px),
-      rgba(0, 0, 0, 0.9),
-      transparent 100%
-    );
+  /* Desktop pointer spotlight: the grid inks itself blue under the cursor (Full motion, fine pointers only) */
+  @media (hover: hover) and (pointer: fine) {
+    html[data-motion="full"] body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--color-ink-blue-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-ink-blue-soft) 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(
+        180px circle at var(--spotlight-x, -999px) var(--spotlight-y, -999px),
+        rgba(0, 0, 0, 1),
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        180px circle at var(--spotlight-x, -999px) var(--spotlight-y, -999px),
+        rgba(0, 0, 0, 1),
+        transparent 100%
+      );
+    }
   }
 }
 
-/* Skewed lower-55% marker highlighter stripe animating from 0 to 100% width behind text (Part 2.3 & 2.5) */
+/* Theme swap happens in a single frame: suspend transitions while palettes change */
+.fn-theme-switching,
+.fn-theme-switching *,
+.fn-theme-switching *::before,
+.fn-theme-switching *::after {
+  transition: none !important;
+}
+
+/* Subtle paper fibre texture for notebook cards (static SVG noise, no network request) */
+.fn-paper-grain {
+  position: relative;
+  isolation: isolate;
+}
+.fn-paper-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="night"] .fn-paper-grain::after {
+  mix-blend-mode: screen;
+  opacity: 0.25;
+}
+
+/* Skewed lower-55% marker highlighter stripe animating from 0 to 100% width behind text */
 .fn-highlighter {
   background-image: linear-gradient(
     100deg,
@@ -75,18 +151,225 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-
+[dir="rtl"] .fn-highlighter {
+  background-position: 100% 88%;
+}
 .fn-highlighter.is-active {
   background-size: 100% 55%;
 }
 
-/* Keyframes for SVG hand-drawn annotation stroke draw-on */
+/* Hand-drawn annotation stroke draw-on (paths use pathLength="1") */
 @keyframes fn-draw-stroke {
   from {
-    stroke-dashoffset: 600;
+    stroke-dashoffset: 1;
   }
   to {
     stroke-dashoffset: 0;
   }
 }
 
+.fn-annotation path {
+  stroke-dashoffset: 0;
+}
+html.js:not([data-motion="off"]):not([data-motion="calm"]) .fn-annotation:not([data-drawn]) path[style] {
+  stroke-dashoffset: 1;
+}
+html.js[data-motion="full"] .fn-annotation[data-drawn] path[style] {
+  animation: fn-draw-stroke var(--fn-stroke-ms, 600ms) var(--ease-ink) both;
+}
+
+/* ───────────────────────── Motion system ─────────────────────────
+   Everything below only hides content when JS is running (html.js) and motion is not Off,
+   so crawlers, no-JS visitors and reduced-motion users always see the finished page. */
+
+/* InkHeading: words rise out of the ruled line */
+.fn-ink-heading {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.fn-ink-heading .fn-word {
+  max-width: 100%;
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.2em;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.fn-ink-heading .fn-word-inner {
+  display: inline-block;
+  transition: transform 720ms var(--ease-out-quint), opacity 520ms var(--ease-out-quint);
+  transition-delay: calc(var(--fn-delay, 0ms) * var(--motion-scale));
+}
+html.js:not([data-motion="off"]) .fn-ink-heading:not([data-in-view]) .fn-word-inner {
+  transform: translateY(105%);
+  opacity: 0;
+}
+html.js[data-motion="calm"] .fn-ink-heading:not([data-in-view]) .fn-word-inner {
+  transform: translateY(30%);
+}
+.fn-ink-underline path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms var(--ease-ink);
+  transition-delay: calc(var(--fn-delay, 0ms) * var(--motion-scale));
+}
+html.js:not([data-motion="off"]) .fn-ink-heading:not([data-in-view]) .fn-ink-underline path {
+  stroke-dashoffset: 1;
+}
+
+/* Reveal: fade + rise */
+.fn-reveal {
+  transition: transform 760ms var(--ease-out-quint), opacity 640ms var(--ease-out-quint);
+  transition-delay: calc(var(--fn-delay, 0ms) * var(--motion-scale));
+}
+html.js:not([data-motion="off"]) .fn-reveal:not([data-in-view]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+html.js[data-motion="calm"] .fn-reveal:not([data-in-view]) {
+  transform: none;
+}
+
+/* Rubber-stamp press used by changelog version badges */
+@keyframes fn-stamp {
+  0% {
+    transform: scale(1.35) rotate(var(--fn-rot, -2deg));
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.96) rotate(var(--fn-rot, -2deg));
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(var(--fn-rot, -2deg));
+    opacity: 1;
+  }
+}
+.fn-stamp {
+  display: inline-block;
+  transform: rotate(var(--fn-rot, -2deg));
+}
+html.js[data-motion="full"] [data-in-view] .fn-stamp {
+  animation: fn-stamp 420ms var(--ease-settle) both;
+  animation-delay: var(--fn-delay, 0ms);
+}
+html.js[data-motion="full"] .fn-reveal:not([data-in-view]) .fn-stamp {
+  opacity: 0;
+}
+
+/* Travelling packet along the data-journey line */
+@keyframes fn-travel {
+  0% {
+    inset-inline-start: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    inset-inline-start: 100%;
+    opacity: 0;
+  }
+}
+.fn-packet {
+  animation: fn-travel 4.8s linear infinite;
+}
+.fn-packet[data-paused="true"] {
+  animation-play-state: paused;
+}
+html:not([data-motion="full"]) .fn-packet {
+  display: none;
+}
+
+/* Footer signature underline */
+.fn-signature {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1400ms var(--ease-ink) 200ms;
+}
+html.js:not([data-motion="off"]) :not([data-in-view]) > svg > .fn-signature {
+  stroke-dashoffset: 1;
+}
+
+/* Keyboard focus ring for SVG star-chart nodes */
+.fn-star:focus-visible .fn-star-ring {
+  opacity: 1 !important;
+  stroke: var(--color-ink-blue);
+}
+
+/* Gentle hover lift for interactive notebook cards */
+.fn-lift {
+  transition: transform 260ms var(--ease-out-quint), box-shadow 260ms var(--ease-out-quint), border-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) .fn-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Press feedback on primary buttons */
+.fn-press {
+  transition: transform 140ms var(--ease-out-quint), opacity 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+html:not([data-motion="off"]) .fn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Paper-plane flight for the signup success state */
+@keyframes fn-plane {
+  0% {
+    transform: translate(-28px, 18px) rotate(-18deg) scale(0.6);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(6px, -6px) rotate(6deg) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+html:not([data-motion="off"]) .fn-plane {
+  animation: fn-plane 640ms var(--ease-settle) both;
+}
+
+/* Dropdown / sheet entrance */
+@keyframes fn-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+html:not([data-motion="off"]) .fn-pop-in {
+  animation: fn-pop-in 200ms var(--ease-out-quint) both;
+  transform-origin: top right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion-override="true"]) .fn-packet {
+    display: none;
+  }
+}
+
+@media print {
+  body::before,
+  body::after,
+  header,
+  .fn-no-print {
+    display: none !important;
+  }
+  .fn-reveal,
+  .fn-ink-heading .fn-word-inner {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

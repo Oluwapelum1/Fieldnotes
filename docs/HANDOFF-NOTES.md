@@ -56,3 +56,14 @@
 - Add an optional Web Worker tokenizer for the structure-only fallback so pasting 50,000+ character documents into the custom-input drawer computes sentence boundaries off the main thread.
 - Add interactive SVG pan/zoom to the Integration Constellation diagram when a buyer configures more than 12 spokes.
 
+
+---
+
+## 3. v1.1 Production Pass (2026-11-29)
+
+See `docs/CHANGELOG.md` → v1.1.0 for the full list. Known limitations that remain by design:
+
+- **Single-language sample content.** Interface copy, FAQ and demo scenarios are localized in all 5 locales, but `limits.json`, `data-journey.json`, `integrations.json`, `pricing.json` and `changelog.json` hold one language (English). Replace them with your real content; if you need them per locale, follow the `faq.json` pattern (`locales.{code}`).
+- **CSP uses `'unsafe-inline'` for scripts and styles.** A static export cannot issue per-request nonces, and Next.js inlines its hydration payload. Every other directive is locked down (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`).
+- **Root `/` renders the default locale** (static hosts cannot redirect server-side); its canonical URL points at `/{defaultLocale}/` so search engines index one copy. If your host supports redirects, redirect `/` → `/en/`.
+- **Static exchange rates** in `config/currencies.json` (no third-party network calls), labelled in the UI with their as-of date.

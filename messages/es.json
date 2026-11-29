@@ -215,6 +215,145 @@
     "linkAccessibility": "Declaración de accesibilidad (WCAG 2.2 AA)",
     "linkSecurityTxt": "Informar de un problema de seguridad (security.txt)",
     "lastUpdatedPrefix": "Última actualización:"
+  },
+  "ui": {
+    "meta": {
+      "title": "Mira exactamente lo que hace antes de registrarte",
+      "description": "Un espacio de trabajo con IA que se muestra, cita sus fuentes y es honesto: mira una ejecución de ejemplo, abre cada paso, lee los límites conocidos y descubre adónde van tus datos.",
+      "ogAlt": "Fieldnotes — un cuaderno de laboratorio que muestra su trabajo"
+    },
+    "common": {
+      "sampleTitle": "Datos de ejemplo incluidos en la plantilla. Sustitúyelos en la configuración antes del lanzamiento.",
+      "close": "Cerrar",
+      "selected": "Seleccionado",
+      "backHome": "Volver al cuaderno"
+    },
+    "header": {
+      "settings": "Ajustes",
+      "settingsLabel": "Ajustes del cuaderno",
+      "themeLabel": "Tema",
+      "menu": "Menú"
+    },
+    "hero": {
+      "playbackLabel": "Controles de reproducción de la demo",
+      "speedLabel": "Velocidad de reproducción {speed}x",
+      "stepLabel": "Paso {n}",
+      "cardLabel": "tarjeta",
+      "configError": "No se pudieron cargar los escenarios de la demo.",
+      "measuredLocally": "Medido en tu navegador: {lines} líneas · {words} palabras · {chars} caracteres",
+      "structurePreview": "Vista previa de los pasos de estructura",
+      "exampleChips": "Etiquetas de ejemplo del producto real",
+      "scrollHint": "Desplázate para verlo trabajar"
+    },
+    "beforeAfter": {
+      "replaySweep": "Repetir la clasificación",
+      "scrubLabel": "Montón ↔ plan",
+      "sortedPercent": "{percent}% ordenado",
+      "routedTo": "Archivado en {group}"
+    },
+    "constellation": {
+      "clickHint": "Selecciona un conector para ver su alcance exacto",
+      "categoriesLabel": "Categorías de integración",
+      "all": "Todas ({count})",
+      "pausePulses": "Pausar pulsos",
+      "resumePulses": "Reanudar pulsos",
+      "ledgerHeading": "Registro de permisos ({count})",
+      "diagramLabel": "Mapa de las integraciones que se conectan a tu espacio de trabajo",
+      "honestNote": "Cada conector es opcional y se limita a lo que aparece aquí."
+    },
+    "limits": {
+      "statusLimitation": "Revisar · Limitación",
+      "statusPlanned": "Planificado",
+      "statusFixed": "Corregido",
+      "reportPrompt": "Describe el caso límite que encontraste:",
+      "reportPlaceholder": "p. ej. Un encabezado de tabla girado en un PDF…",
+      "reportSubmit": "Abrir borrador de correo",
+      "reportHint": "Abre tu aplicación de correo con esta nota. Esta página no envía nada."
+    },
+    "dataJourney": {
+      "deletionHeading": "Cómo funciona el borrado",
+      "deletionBody": "Envía una solicitud y se borra el espacio de trabajo de {region}. Los datos activos se eliminan al momento; las copias cifradas caducan en 7 días.",
+      "exportHeading": "Cómo funciona la exportación",
+      "exportBody": "Envía una solicitud y recibirás cada ejecución, etiqueta de fuente y registro de pasos de {region} en JSON y Markdown.",
+      "sendRequest": "Enviar la solicitud",
+      "activeParameters": "Parámetros activos",
+      "regionLabel": "Región",
+      "retentionLabel": "Conservación",
+      "retentionDays": "{days} días",
+      "subprocessorsLabel": "Subencargados",
+      "stageLabel": "Etapa {n} de {total}"
+    },
+    "calculator": {
+      "formula": "Bruto mensual = Equipo × Horas/sem × Tarifa × 4,33 × [0,60 … 1,00]",
+      "summaryTitle": "Estimación de valor de Fieldnotes",
+      "summaryTeam": "Tamaño del equipo",
+      "summaryHours": "Horas ahorradas por persona y semana",
+      "summaryRate": "Coste por hora",
+      "summaryPlan": "Plan",
+      "copyFailed": "No se pudo copiar. Selecciona las cifras y cópialas a mano."
+    },
+    "pricing": {
+      "billingLabel": "Frecuencia de facturación",
+      "currencyLabel": "Moneda de los precios",
+      "capability": "Función",
+      "compareHint": "Comparando: {plan}",
+      "notIncluded": "No incluido"
+    },
+    "changelog": {
+      "filterLabel": "Filtrar novedades",
+      "tagNew": "Nuevo",
+      "tagImproved": "Mejorado",
+      "tagFixed": "Corregido"
+    },
+    "faq": {
+      "listLabel": "Preguntas frecuentes",
+      "writing": "Escribiendo la respuesta"
+    },
+    "sourceChip": {
+      "unknownExplanation": "Marcado para revisión humana: ninguna línea de la entrada indica este valor.",
+      "inferredExplanation": "Deducido de estas líneas, no indicado de forma explícita."
+    },
+    "cta": {
+      "planLabel": "Plan",
+      "billingLabel": "Facturación",
+      "billingMonthly": "Mensual",
+      "billingYearly": "Anual (−{discount}%)",
+      "reset": "Empezar de nuevo",
+      "demoMode": "Modo demo: no hay un endpoint de registro configurado, así que no se envió nada. Define formEndpoint en config/site.json para publicarlo.",
+      "successPlan": "Plan: {plan}"
+    },
+    "footer": {
+      "linkDemo": "Demo en vivo",
+      "linkLimits": "Limitaciones conocidas",
+      "linkPricing": "Precios y calculadora",
+      "linkSubprocessors": "Lista de subencargados",
+      "linkRequestDeletion": "Solicitar borrado de datos",
+      "linkExport": "Exportar datos del espacio",
+      "languageLabel": "Idioma",
+      "currencyLabel": "Moneda",
+      "backToTop": "Volver arriba"
+    },
+    "privacy": {
+      "templateNotice": "Aviso de plantilla: esta página contiene campos por completar y subencargados de ejemplo. Pide a un asesor jurídico cualificado que revise cada afirmación sobre datos y seguridad antes de publicarla.",
+      "securityHeading": "Informar de un problema de seguridad",
+      "securityBody": "¿Has encontrado una vulnerabilidad o un fallo en el tratamiento de datos? Escribe a nuestro contacto de seguridad en {email}. Antes del lanzamiento, sustituye los valores de ejemplo de public/.well-known/security.txt por datos de contacto y claves reales.",
+      "a11yBody": "Fieldnotes está diseñado para cumplir el contraste de color WCAG 2.2 AA, el uso completo con teclado y el movimiento reducido en los cuadernos Papel y Noche. Cada marca dibujada a mano es decorativa y va acompañada de texto. Si algo te bloquea, escríbenos a {email}."
+    },
+    "structure": {
+      "notice": "Esta demo está guionizada, así que no puede leer tu texto. Esto es lo que mostraría el producto real: pasos, fuentes y todo aquello de lo que no está seguro.",
+      "countLabel": "Contar la estructura",
+      "countDetail": "{lines} líneas, {words} palabras medidas en tu navegador",
+      "boundaryLabel": "Marcas de límite",
+      "boundaryMany": "Resaltadas la línea 1 y la línea {last}",
+      "boundaryOne": "Resaltada la línea 1",
+      "previewLabel": "Vista previa del producto real",
+      "previewDetail": "Tarjetas de ejemplo que muestran cómo aparecen los pasos, las fuentes y las advertencias",
+      "chipLine": "línea 1",
+      "chipLineDesc": "Etiqueta de fuente de ejemplo que apunta a tu primera línea",
+      "chipInferred": "deducido",
+      "chipInferredDesc": "Distintivo de deducción de ejemplo al combinar dos líneas",
+      "chipCheck": "revisar",
+      "chipCheckDesc": "Advertencia en lápiz rojo de ejemplo cuando hay que comprobar un número o una fecha"
+    }
   }
 }
-

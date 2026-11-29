@@ -7,6 +7,8 @@ import type { z } from 'zod';
 import type { Messages } from '@/lib/config-loader';
 import { useNotebook } from '../notebook-context';
 import { SampleTag } from '../annotations/sample-tag';
+import { InkHeading } from '../motion/ink-heading';
+import { useUi } from '../ui-messages-context';
 
 type FaqItem = z.infer<typeof FaqItemSchema>;
 
@@ -18,6 +20,7 @@ export interface FaqSectionProps {
 
 export function FaqSection({ items, messages, sampleLabel }: FaqSectionProps) {
   const { motion } = useNotebook();
+  const ui = useUi();
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
   const [showAll, setShowAll] = useState<boolean>(false);
@@ -104,18 +107,17 @@ export function FaqSection({ items, messages, sampleLabel }: FaqSectionProps) {
     >
       <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
         <div>
-          <h2
+          <InkHeading
             id="faq-heading"
-            className="font-serif text-[length:var(--text-h1)] leading-[var(--leading-h1)] text-[var(--color-ink)]"
-          >
-            <span>{messages.headlineBefore}</span>
-            <em className="italic font-normal text-[var(--color-ink-blue)]">
-              {messages.headlineItalic}
-            </em>
-            <span>{messages.headlineAfter}</span>
-          </h2>
+            seed={83}
+            before={messages.headlineBefore}
+            italic={messages.headlineItalic}
+            after={messages.headlineAfter}
+            className="text-[length:var(--text-h1)] leading-[var(--leading-h1)]"
+          />
         </div>
 
+        {motion !== 'off' && (
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
@@ -124,6 +126,7 @@ export function FaqSection({ items, messages, sampleLabel }: FaqSectionProps) {
         >
           {effectiveShowAll ? messages.interactiveMode : messages.showAllAnswers}
         </button>
+        )}
       </div>
 
       {effectiveShowAll ? (
@@ -167,7 +170,7 @@ export function FaqSection({ items, messages, sampleLabel }: FaqSectionProps) {
           <div className="hidden md:grid md:grid-cols-12 gap-8 items-start">
             <div
               role="tablist"
-              aria-label="Frequently asked questions"
+              aria-label={ui.faq.listLabel}
               className="md:col-span-5 space-y-2"
             >
               {items.map((item, idx) => {
@@ -229,7 +232,7 @@ export function FaqSection({ items, messages, sampleLabel }: FaqSectionProps) {
 
                   {isTypingDots ? (
                     <div
-                      aria-label="Writing answer"
+                      aria-label={ui.faq.writing}
                       className="py-6 font-mono text-sm text-[var(--color-ink-blue)] tracking-widest"
                     >
                       • • •

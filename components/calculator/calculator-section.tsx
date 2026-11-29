@@ -13,6 +13,10 @@ import { formatCurrencyAmount } from '@/lib/currency';
 import { useNotebook } from '../notebook-context';
 import { AnnotationMark } from '../annotations/annotation-mark';
 import { SampleTag } from '../annotations/sample-tag';
+import { InkHeading } from '../motion/ink-heading';
+import { Reveal } from '../motion/reveal';
+import { useUi } from '../ui-messages-context';
+import { LOCALE_METADATA } from '@/lib/i18n';
 
 function useOdometerNumber(target: number, durationMs: number): number {
   const [display, setDisplay] = useState<number>(target);
@@ -63,13 +67,15 @@ export function CalculatorSection({
   sampleLabel,
 }: CalculatorSectionProps) {
   const { currency, setCurrencyByCode, locale, motion } = useNotebook();
+  const ui = useUi();
+  const numberLocale = LOCALE_METADATA[locale].langTag;
 
   // Default to the Part 5.9 vector values: Team 5, 2 hrs/wk, 40/hr, Team plan ($19)
   const [teamSize, setTeamSize] = useState<number>(5);
   const [hoursSaved, setHoursSaved] = useState<number>(2);
   const [hourlyCostBase, setHourlyCostBase] = useState<number>(40);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('team');
-  const [copied, setCopied] = useState<boolean>(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const selectedPlan =
     pricingConfig.plans.find((p) => p.id === selectedPlanId) ??
@@ -94,8 +100,8 @@ export function CalculatorSection({
   const animatedGrossHigh = useOdometerNumber(calc.grossDisplayHigh, odometerDuration);
   const animatedNetLow = useOdometerNumber(calc.netDisplayLow, odometerDuration);
   const animatedNetHigh = useOdometerNumber(calc.netDisplayHigh, odometerDuration);
-  const animatedGrossRangeStr = `${animatedGrossLow.toLocaleString('en-US')} to ${animatedGrossHigh.toLocaleString('en-US')}`;
-  const animatedNetRangeStr = `${animatedNetLow.toLocaleString('en-US')} to ${animatedNetHigh.toLocaleString('en-US')}`;
+  const animatedGrossRangeStr = `${animatedGrossLow.toLocaleString(numberLocale)} – ${animatedGrossHigh.toLocaleString(numberLocale)}`;
+  const animatedNetRangeStr = `${animatedNetLow.toLocaleString(numberLocale)} – ${animatedNetHigh.toLocaleString(numberLocale)}`;
 
   const formattedPlanCost = formatCurrencyAmount(calc.planMonthlyCost, currency, {
     locale,
@@ -104,44 +110,45 @@ export function CalculatorSection({
 
   const handleCopySummary = async () => {
     const summaryText = [
-      `Fieldnotes Value Estimate (${currency.code})`,
-      `- Team size: ${teamSize}`,
-      `- Hours saved / person / week: ${hoursSaved}`,
-      `- Hourly cost (base): ${hourlyCostBase}`,
-      `- Plan: ${selectedPlan.name} (${formattedPlanCost}/mo)`,
-      `- Monthly value range (60%-100%): ${currency.symbol}${calc.grossFormattedRange}`,
-      `- Net monthly range: ${currency.symbol}${calc.netFormattedRange}`,
-      `- Payback in working days: ${calc.paybackFormatted}`,
-      `Note: ${messages.disclaimer}`,
+      `${ui.calculator.summaryTitle} (${currency.code})`,
+      `- ${ui.calculator.summaryTeam}: ${teamSize}`,
+      `- ${ui.calculator.summaryHours}: ${hoursSaved}`,
+      `- ${ui.calculator.summaryRate}: ${hourlyCostBase} ${currenciesConfig.baseCurrency}`,
+      `- ${ui.calculator.summaryPlan}: ${selectedPlan.name} (${formattedPlanCost})`,
+      `- ${messages.outGrossRange}: ${currency.symbol}${calc.grossFormattedRange}`,
+      `- ${messages.outNetRange}: ${currency.symbol}${calc.netFormattedRange}`,
+      `- ${messages.outPayback}: ${calc.paybackFormatted}`,
+      '',
+      messages.disclaimer,
     ].join('\n');
 
     try {
-      await navigator.clipboard?.writeText(summaryText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+      await navigator.clipboard.writeText(summaryText);
+      setCopyState('copied');
     } catch {
-      setCopied(true);
+      setCopyState('failed');
     }
+    window.setTimeout(() => setCopyState('idle'), 3000);
   };
 
   return (
     <section
+      id="calculator"
       aria-labelledby="calculator-heading"
       className="py-16 sm:py-24 border-t border-[var(--color-border-warm)] max-w-[var(--container-max)] mx-auto px-[var(--side-margin)]"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left 4 columns: Formula and assumptions written as margin notes with leader lines (Part 4.8) */}
         <div className="lg:col-span-4 space-y-4">
-          <h2
+          <InkHeading
             id="calculator-heading"
-            className="font-serif text-[length:var(--text-h1)] leading-[var(--leading-h1)] text-[var(--color-ink)]"
-          >
-            <span>{messages.headlineBefore}</span>
-            <em className="italic font-normal text-[var(--color-ink-blue)]">
-              {messages.headlineItalic}
-            </em>
-            <span>{messages.headlineAfter}</span>
-          </h2>
+            seed={67}
+            before={messages.headlineBefore}
+            italic={messages.headlineItalic}
+            after={messages.headlineAfter}
+            className="text-[length:var(--text-h1-side)] leading-[var(--leading-h1)]"
+          />
 
           <p className="p-3 rounded-[2px] bg-[var(--color-ink-blue-soft)] border-s-2 border-[var(--color-ink-blue)] font-mono text-xs text-[var(--color-ink)] leading-relaxed">
             {messages.leverNote}
@@ -180,13 +187,13 @@ export function CalculatorSection({
             />
 
             <p className="text-[11px] text-[var(--color-ink-muted)]">
-              Monthly gross = Team × Hours/wk × Rate × 4.33 × [0.60 .. 1.00]
+              {ui.calculator.formula}
             </p>
           </div>
         </div>
 
         {/* Right 8 columns: Inputs card and Results card with pencil-drawn range bar */}
-        <div className="lg:col-span-8 space-y-6">
+        <Reveal className="lg:col-span-8 space-y-6 min-w-0">
           <div className="p-5 sm:p-6 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-card)] shadow-[var(--shadow-card)] space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {/* Team Size Slider + Number Field */}
@@ -421,14 +428,20 @@ export function CalculatorSection({
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className="px-3 py-1.5 rounded-[2px] border border-[var(--color-ink-blue)] bg-[var(--color-card)] font-mono text-xs text-[var(--color-ink-blue)] hover:bg-[var(--color-ink-blue-soft)] focus-visible:outline-2 focus-visible:outline-[var(--color-ink-blue)]"
+                  className="fn-press px-3 py-1.5 rounded-[2px] border border-[var(--color-ink-blue)] bg-[var(--color-card)] font-mono text-xs text-[var(--color-ink-blue)] hover:bg-[var(--color-ink-blue-soft)]"
                 >
-                  {copied ? messages.copied : messages.copySummary}
+                  {copyState === 'copied' ? `✓ ${messages.copied}` : messages.copySummary}
                 </button>
+                <span role="status" aria-live="polite" className="sr-only">
+                  {copyState === 'copied' ? messages.copied : copyState === 'failed' ? ui.calculator.copyFailed : ''}
+                </span>
+                {copyState === 'failed' && (
+                  <p className="w-full font-mono text-xs text-[var(--color-red-pencil)]">{ui.calculator.copyFailed}</p>
+                )}
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

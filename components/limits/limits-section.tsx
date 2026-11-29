@@ -7,6 +7,16 @@ import type { Messages } from '@/lib/config-loader';
 import { useNotebook } from '../notebook-context';
 import { AnnotationMark } from '../annotations/annotation-mark';
 import { SampleTag } from '../annotations/sample-tag';
+import { InkHeading } from '../motion/ink-heading';
+import { Reveal } from '../motion/reveal';
+import { useUi } from '../ui-messages-context';
+
+/** Adds the visitor's note to a mailto: link as the body; other URLs are returned unchanged. */
+export function buildReportHref(baseUrl: string, note: string): string {
+  if (!baseUrl.toLowerCase().startsWith('mailto:') || !note.trim()) return baseUrl;
+  const joiner = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${joiner}body=${encodeURIComponent(note.trim())}`;
+}
 
 export interface LimitsSectionProps {
   config: LimitsConfig;
@@ -22,6 +32,8 @@ export function LimitsSection({
   reportLimitationUrl,
 }: LimitsSectionProps) {
   const { isRtl } = useNotebook();
+  const ui = useUi();
+  const isMailto = reportLimitationUrl.toLowerCase().startsWith('mailto:');
   const [showPlanned, setShowPlanned] = useState<boolean>(true);
   const [showFixed, setShowFixed] = useState<boolean>(true);
   const [expandedRowId, setExpandedRowId] = useState<string | null>(
@@ -30,7 +42,6 @@ export function LimitsSection({
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
   const [reportFormOpen, setReportFormOpen] = useState<boolean>(false);
   const [reportNote, setReportNote] = useState<string>('');
-  const [reportSubmitted, setReportSubmitted] = useState<boolean>(false);
 
   const filteredEntries = config.entries.filter((entry) => {
     if (entry.status === 'Planned' && !showPlanned) return false;
@@ -47,7 +58,7 @@ export function LimitsSection({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Margin column */}
         <div className="lg:col-span-3 space-y-4">
-          <div className="relative inline-flex items-start gap-2">
+          <div className="relative flex items-start gap-2 -ms-1">
             {/* Red-pencil bracket around the heading (Part 3.5) */}
             <AnnotationMark
               kind="bracket-left"
@@ -58,16 +69,15 @@ export function LimitsSection({
               flipRtl={isRtl}
             />
             <div>
-              <h2
+              <InkHeading
                 id="limits-heading"
-                className="font-serif text-[length:var(--text-h1)] leading-[var(--leading-h1)] text-[var(--color-ink)]"
-              >
-                <span>{messages.headlineBefore}</span>
-                <em className="italic font-normal text-[var(--color-red-pencil)]">
-                  {messages.headlineItalic}
-                </em>
-                <span>{messages.headlineAfter}</span>
-              </h2>
+                seed={53}
+                color="red-pencil"
+                before={messages.headlineBefore}
+                italic={messages.headlineItalic}
+                after={messages.headlineAfter}
+                className="text-[length:var(--text-h1-side)] leading-[var(--leading-h1)]"
+              />
               <p className="mt-2 font-sans text-sm text-[var(--color-ink-muted)]">
                 {messages.subline}
               </p>
@@ -80,64 +90,60 @@ export function LimitsSection({
           </p>
 
           <div className="pt-2 space-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                setReportFormOpen((v) => !v);
-                setReportSubmitted(false);
-              }}
-              aria-expanded={reportFormOpen}
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--color-ink-blue)] underline hover:opacity-80 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-ink-blue)]"
-            >
-              <span>{messages.reportLink}</span>
-              <span aria-hidden="true">→</span>
-            </button>
+            {isMailto ? (
+              <button
+                type="button"
+                onClick={() => setReportFormOpen((v) => !v)}
+                aria-expanded={reportFormOpen}
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--color-ink-blue)] underline underline-offset-4 hover:opacity-80"
+              >
+                <span>{messages.reportLink}</span>
+                <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
+              </button>
+            ) : (
+              <a
+                href={reportLimitationUrl}
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--color-ink-blue)] underline underline-offset-4 hover:opacity-80"
+              >
+                <span>{messages.reportLink}</span>
+                <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
+              </a>
+            )}
 
-            {reportFormOpen && (
-              <div className="p-3 rounded-[2px] border border-[var(--color-ink-blue)] bg-[var(--color-card)] space-y-2 font-mono text-xs">
-                {reportSubmitted ? (
-                  <p className="text-[var(--color-green-pen)]">
-                    ✓ Logged to sample engineering triage queue.
-                  </p>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!reportNote.trim()) return;
-                      setReportSubmitted(true);
-                      setReportNote('');
-                    }}
-                    className="space-y-2"
-                  >
-                    <label
-                      htmlFor="limit-report-input"
-                      className="block text-[11px] text-[var(--color-ink)]"
-                    >
-                      Describe the edge case you spotted:
-                    </label>
-                    <textarea
-                      id="limit-report-input"
-                      rows={2}
-                      value={reportNote}
-                      onChange={(e) => setReportNote(e.target.value)}
-                      placeholder="e.g. Rotated PDF table header..."
-                      className="w-full p-2 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-page)] font-sans text-xs text-[var(--color-ink)]"
-                    />
-                    <button
-                      type="submit"
-                      className="px-2.5 py-1 rounded-[2px] bg-[var(--color-ink-blue)] text-[var(--color-card)] text-xs cursor-pointer"
-                    >
-                      Submit note
-                    </button>
-                  </form>
-                )}
-              </div>
+            {isMailto && reportFormOpen && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  window.location.href = buildReportHref(reportLimitationUrl, reportNote);
+                }}
+                className="fn-pop-in p-3 rounded-[3px] border border-[var(--color-ink-blue)] bg-[var(--color-card)] space-y-2 font-mono text-xs"
+              >
+                <label htmlFor="limit-report-input" className="block text-[11px] text-[var(--color-ink)]">
+                  {ui.limits.reportPrompt}
+                </label>
+                <textarea
+                  id="limit-report-input"
+                  rows={3}
+                  maxLength={2000}
+                  value={reportNote}
+                  onChange={(e) => setReportNote(e.target.value)}
+                  placeholder={ui.limits.reportPlaceholder}
+                  className="w-full p-2 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-page)] font-sans text-sm text-[var(--color-ink)]"
+                />
+                <button
+                  type="submit"
+                  className="fn-press px-3 py-1.5 rounded-[2px] bg-[var(--color-ink-blue)] text-[var(--color-card)] text-xs"
+                >
+                  {ui.limits.reportSubmit}
+                </button>
+                <p className="text-[11px] text-[var(--color-ink-muted)] leading-relaxed">{ui.limits.reportHint}</p>
+              </form>
             )}
           </div>
         </div>
 
         {/* Full-width table card in 9-column content area */}
-        <div className="lg:col-span-9 p-4 sm:p-6 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-card)] shadow-[var(--shadow-card)]">
+        <Reveal className="lg:col-span-9 min-w-0 p-4 sm:p-6 rounded-[3px] border border-[var(--color-border-warm)] bg-[var(--color-card)] shadow-[var(--shadow-card)] fn-paper-grain">
           {/* Filter controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[var(--color-border-warm)]">
             <div className="flex flex-wrap items-center gap-3">
@@ -270,8 +276,10 @@ export function LimitsSection({
                             )}
                             <span>
                               {row.status === 'Limitation'
-                                ? 'Check · Limitation'
-                                : row.status}
+                                ? ui.limits.statusLimitation
+                                : row.status === 'Planned'
+                                ? ui.limits.statusPlanned
+                                : ui.limits.statusFixed}
                             </span>
                           </span>
                         </td>
@@ -305,7 +313,7 @@ export function LimitsSection({
               </tbody>
             </table>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

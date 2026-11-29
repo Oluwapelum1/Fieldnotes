@@ -5,16 +5,22 @@
   "description": "Fieldnotes — A shown, sourced, and honest landing-page template for AI products and SaaS startups.",
   "scripts": {
     "dev": "next dev",
-    "build": "tsx scripts/validate-config.ts && tsx scripts/lint-copy.ts && tsx scripts/check-sample-flags.ts && next build",
-    "start": "next start",
+    "build": "npm run check:all && next build",
+    "start": "npx --yes serve@14.2.4 out",
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:config": "tsx scripts/validate-config.ts",
     "lint:copy": "tsx scripts/lint-copy.ts",
     "check:samples": "tsx scripts/check-sample-flags.ts",
-    "check:all": "tsx scripts/validate-config.ts && tsx scripts/lint-copy.ts && tsx scripts/check-sample-flags.ts"
+    "check:all": "tsx scripts/validate-config.ts && tsx scripts/lint-copy.ts && tsx scripts/check-sample-flags.ts && tsx scripts/prepare-launch.ts",
+    "prepare:launch": "tsx scripts/prepare-launch.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/albert-sans": "^5.3.0",
+    "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource-variable/noto-naskh-arabic": "^5.3.0",
+    "@fontsource-variable/spline-sans-mono": "^5.3.0",
     "motion": "^12.0.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
@@ -36,5 +42,8 @@
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
     "vitest-axe": "^0.1.0"
+  },
+  "engines": {
+    "node": ">=18.18"
   }
 }

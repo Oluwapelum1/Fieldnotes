@@ -62,15 +62,18 @@
 
 :root {
   /* Typography Families & Multi-script Fallbacks */
-  --font-display: "Literata", "Noto Naskh Arabic", "Noto Sans JP", "Noto Sans Devanagari", Georgia, serif;
-  --font-sans: "Albert Sans", "Noto Naskh Arabic", "Noto Sans JP", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Spline Sans Mono", "Noto Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Self-hosted variable fonts (see app/layout.tsx). Arabic and Japanese fall through by unicode-range. */
+  --font-display: "Literata Variable", "Noto Naskh Arabic Variable", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+  --font-sans: "Albert Sans Variable", "Noto Naskh Arabic Variable", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-display); /* Tailwind `font-serif` utility → Literata */
+  --font-mono: "Spline Sans Mono Variable", "Noto Naskh Arabic Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Fluid Type Scale */
   --text-display: clamp(2.75rem, 1.5rem + 5.2vw, 6.25rem);
   --leading-display: 1.0;
   --text-h1: clamp(2.25rem, 1.4rem + 3.2vw, 4rem);
   --leading-h1: 1.05;
+  --text-h1-side: clamp(2.1rem, 1.05rem + 2.1vw, 3.25rem); /* headlines living in the narrow 3-col margin */
   --text-h2: clamp(1.625rem, 1.2rem + 1.7vw, 2.5rem);
   --leading-h2: 1.15;
   --text-body: 1.0625rem;
