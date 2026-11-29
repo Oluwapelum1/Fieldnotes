@@ -1,6 +1,8 @@
 {
   "productName": "Fieldnotes",
   "tagline": "A lab notebook for careful teams.",
+  "siteUrl": "https://fieldnotes.example",
+  "description": "See what the product does, how it got there, where it might be wrong, and what happens to your data, before you sign up.",
   "defaultLocale": "en",
   "locales": ["en", "es", "de", "ar", "ja"],
   "defaultTheme": "paper",
@@ -10,7 +12,7 @@
   "allowCustomInputInDemo": true,
   "allowPlaceholdersInProduction": true,
   "failOnSampleInProduction": false,
-  "formEndpoint": "https://example.invalid/api/trial-signup",
+  "formEndpoint": "",
   "contactEmail": "notes@fieldnotes.example",
   "securityContactEmail": "security@fieldnotes.example",
   "reportLimitationUrl": "mailto:notes@fieldnotes.example?subject=Limitation%20report",

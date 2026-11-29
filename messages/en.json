@@ -215,6 +215,145 @@
     "linkAccessibility": "Accessibility statement (WCAG 2.2 AA)",
     "linkSecurityTxt": "Report a security issue (security.txt)",
     "lastUpdatedPrefix": "Last updated:"
+  },
+  "ui": {
+    "meta": {
+      "title": "See exactly what it does, before you sign up",
+      "description": "A shown, sourced and honest AI workspace: watch a sample run, open every step, read the known limits and see exactly where your data goes.",
+      "ogAlt": "Fieldnotes — a lab notebook that shows its work"
+    },
+    "common": {
+      "sampleTitle": "Sample data shipped with the template. Replace it in config before launch.",
+      "close": "Close",
+      "selected": "Selected",
+      "backHome": "Back to the notebook"
+    },
+    "header": {
+      "settings": "Settings",
+      "settingsLabel": "Notebook settings",
+      "themeLabel": "Theme",
+      "menu": "Menu"
+    },
+    "hero": {
+      "playbackLabel": "Demo playback controls",
+      "speedLabel": "Playback speed {speed}x",
+      "stepLabel": "Step {n}",
+      "cardLabel": "card",
+      "configError": "The demo scenarios could not be loaded.",
+      "measuredLocally": "Measured locally: {lines} lines · {words} words · {chars} characters",
+      "structurePreview": "Structure steps preview",
+      "exampleChips": "Example chips shown in the live product",
+      "scrollHint": "Scroll to watch it work"
+    },
+    "beforeAfter": {
+      "replaySweep": "Replay the sort",
+      "scrubLabel": "Pile ↔ plan",
+      "sortedPercent": "{percent}% sorted",
+      "routedTo": "Filed under {group}"
+    },
+    "constellation": {
+      "clickHint": "Select a connector to read its exact scope",
+      "categoriesLabel": "Integration categories",
+      "all": "All ({count})",
+      "pausePulses": "Pause signal pulses",
+      "resumePulses": "Resume signal pulses",
+      "ledgerHeading": "Permissions ledger ({count})",
+      "diagramLabel": "Map of the integrations that connect to your workspace",
+      "honestNote": "Every connector is opt-in and scoped to what is listed here."
+    },
+    "limits": {
+      "statusLimitation": "Check · Limitation",
+      "statusPlanned": "Planned",
+      "statusFixed": "Fixed",
+      "reportPrompt": "Describe the edge case you spotted:",
+      "reportPlaceholder": "e.g. A rotated table header in a PDF export…",
+      "reportSubmit": "Open email draft",
+      "reportHint": "Opens your email app with this note. Nothing is sent from this page."
+    },
+    "dataJourney": {
+      "deletionHeading": "How deletion works",
+      "deletionBody": "Send a request and the workspace for {region} is deleted. Live data clears right away; encrypted backups roll off within 7 days.",
+      "exportHeading": "How export works",
+      "exportBody": "Send a request and you get every run, source chip and step log for {region} as JSON and Markdown.",
+      "sendRequest": "Send the request",
+      "activeParameters": "Active parameters",
+      "regionLabel": "Region",
+      "retentionLabel": "Retention",
+      "retentionDays": "{days} days",
+      "subprocessorsLabel": "Subprocessors",
+      "stageLabel": "Stage {n} of {total}"
+    },
+    "calculator": {
+      "formula": "Monthly gross = Team × Hours/wk × Rate × 4.33 × [0.60 … 1.00]",
+      "summaryTitle": "Fieldnotes value estimate",
+      "summaryTeam": "Team size",
+      "summaryHours": "Hours saved per person per week",
+      "summaryRate": "Hourly cost",
+      "summaryPlan": "Plan",
+      "copyFailed": "Copy failed. Select the numbers and copy them by hand."
+    },
+    "pricing": {
+      "billingLabel": "Billing frequency",
+      "currencyLabel": "Pricing currency",
+      "capability": "Capability",
+      "compareHint": "Comparing: {plan}",
+      "notIncluded": "Not included"
+    },
+    "changelog": {
+      "filterLabel": "Filter updates",
+      "tagNew": "New",
+      "tagImproved": "Improved",
+      "tagFixed": "Fixed"
+    },
+    "faq": {
+      "listLabel": "Frequently asked questions",
+      "writing": "Writing the answer"
+    },
+    "sourceChip": {
+      "unknownExplanation": "Flagged for a human to check: no line in the input states this value.",
+      "inferredExplanation": "Inferred from these lines rather than stated outright."
+    },
+    "cta": {
+      "planLabel": "Plan",
+      "billingLabel": "Billing",
+      "billingMonthly": "Monthly",
+      "billingYearly": "Yearly (−{discount}%)",
+      "reset": "Start over",
+      "demoMode": "Demo mode: no signup endpoint is configured, so nothing was sent. Set formEndpoint in config/site.json to go live.",
+      "successPlan": "Plan: {plan}"
+    },
+    "footer": {
+      "linkDemo": "Live demo",
+      "linkLimits": "Known limitations",
+      "linkPricing": "Pricing & calculator",
+      "linkSubprocessors": "Subprocessor list",
+      "linkRequestDeletion": "Request data deletion",
+      "linkExport": "Export workspace data",
+      "languageLabel": "Language",
+      "currencyLabel": "Currency",
+      "backToTop": "Back to top"
+    },
+    "privacy": {
+      "templateNotice": "Template notice: this page contains fill-in fields and sample subprocessors. Have qualified counsel review every data and security statement before publishing.",
+      "securityHeading": "Reporting a security problem",
+      "securityBody": "Found a vulnerability or a data-handling bug? Email our security contact at {email}. Before launch, replace the placeholder values in public/.well-known/security.txt with real contact and key details.",
+      "a11yBody": "Fieldnotes is designed for WCAG 2.2 AA colour contrast, full keyboard use and reduced motion in both the Paper and Night notebooks. Every hand-drawn mark is decorative and paired with plain text. If something blocks you, tell us at {email}."
+    },
+    "structure": {
+      "notice": "This demo is scripted, so it can't read your text. Here is what the live product would show: steps, sources and anything it is unsure about.",
+      "countLabel": "Count structure",
+      "countDetail": "{lines} lines, {words} words measured locally",
+      "boundaryLabel": "Boundary markers",
+      "boundaryMany": "Highlighted line 1 and line {last}",
+      "boundaryOne": "Highlighted line 1",
+      "previewLabel": "Live product preview",
+      "previewDetail": "Placeholder cards showing how steps, source chips and caveats appear",
+      "chipLine": "line 1",
+      "chipLineDesc": "Example sourced chip pointing to your opening line",
+      "chipInferred": "inferred",
+      "chipInferredDesc": "Example inferred badge when two lines are combined",
+      "chipCheck": "check",
+      "chipCheckDesc": "Example red-pencil caveat when a number or date needs checking"
+    }
   }
 }
-

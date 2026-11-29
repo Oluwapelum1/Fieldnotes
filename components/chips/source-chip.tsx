@@ -3,6 +3,7 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnnotationMark } from '../annotations/annotation-mark';
+import { useUi } from '../ui-messages-context';
 import type { InputBlockSchema } from '@/lib/config-schema';
 import type { z } from 'zod';
 
@@ -31,6 +32,7 @@ export function SourceChip({
   onHighlightBlocks,
   seed = 17,
 }: SourceChipProps) {
+  const ui = useUi();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
@@ -160,12 +162,17 @@ export function SourceChip({
               {closeLabel}
             </button>
           </div>
+          {claimType === 'inferred' && referencedBlocks.length > 0 && (
+            <p className="mb-2 font-mono text-[11px] text-[var(--color-ink-muted)]">
+              {ui.sourceChip.inferredExplanation}
+            </p>
+          )}
           {referencedBlocks.length > 0 ? (
             <ul className="space-y-2 text-xs leading-relaxed">
               {referencedBlocks.map((b) => (
                 <li
                   key={b.id}
-                  className="p-2 rounded-[2px] bg-[var(--color-page)] border-l-2 border-[var(--color-ink-blue)]"
+                  className="p-2 rounded-[2px] bg-[var(--color-page)] border-s-2 border-[var(--color-ink-blue)]"
                 >
                   <div className="font-mono text-[11px] font-semibold text-[var(--color-ink-muted)]">
                     [{b.id}] {b.author}
@@ -178,7 +185,7 @@ export function SourceChip({
             </ul>
           ) : (
             <p className="text-xs text-[var(--color-red-pencil)]">
-              Flagged for human verification: no direct line in the input states this value.
+              {ui.sourceChip.unknownExplanation}
             </p>
           )}
         </div>

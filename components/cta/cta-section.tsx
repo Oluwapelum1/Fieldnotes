@@ -1,104 +1,97 @@
-// components/cta/cta-section.tsx — Final Call To Action card with interactive plan selector, inline validation, unticked consent checkbox, honeypot, and folding paper plane (Part 4.12)
+// components/cta/cta-section.tsx — Final signup card: plan + billing synced with Pricing, inline validation,
+// unticked consent, honeypot, real POST with timeout/retry, honest demo mode, and a paper-plane send (Part 4.12)
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import type { PricingConfig } from '@/lib/config-schema';
 import type { Messages } from '@/lib/config-loader';
+import { computePlanPricing } from '@/lib/pricing';
 import { useNotebook } from '../notebook-context';
 import { AnnotationMark } from '../annotations/annotation-mark';
+import { InkHeading } from '../motion/ink-heading';
+import { Reveal } from '../motion/reveal';
+import { fill, useUi } from '../ui-messages-context';
 
 export interface CtaSectionProps {
   messages: Messages['cta'];
   formEndpoint: string;
   contactEmail: string;
+  pricingConfig: PricingConfig;
 }
 
-type CtaFormState = 'idle' | 'validating' | 'sending' | 'success' | 'error';
+type CtaFormState = 'idle' | 'invalid' | 'sending' | 'success' | 'demo' | 'error';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const SUBMIT_TIMEOUT_MS = 10000;
 
-const PLAN_OPTIONS = [
-  { id: 'free', label: 'Free ($0)' },
-  { id: 'team', label: 'Team ($19/mo)' },
-  { id: 'business', label: 'Business ($49/mo)' },
-];
-
-export function CtaSection({
-  messages,
-  formEndpoint,
-  contactEmail,
-}: CtaSectionProps) {
-  const {
-    isRtl,
-    selectedPlanId,
-    setSelectedPlanId,
-    billingPeriod,
-    setBillingPeriod,
-  } = useNotebook();
-  const [email, setEmail] = useState<string>('');
-  const [consent, setConsent] = useState<boolean>(false); // Unticked by default (Part 4.12)
-  const [honeypot, setHoneypot] = useState<string>('');
+export function CtaSection({ messages, formEndpoint, contactEmail, pricingConfig }: CtaSectionProps) {
+  const { isRtl, locale, currency, selectedPlanId, setSelectedPlanId, billingPeriod, setBillingPeriod } = useNotebook();
+  const ui = useUi();
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false); // Unticked by default
+  const [honeypot, setHoneypot] = useState('');
   const [formState, setFormState] = useState<CtaFormState>('idle');
-  const [errorMsg, setErrorMsg] = useState<string>('');
+  const emailRef = useRef<HTMLInputElement | null>(null);
 
-  const validateEmail = (val: string): boolean => {
-    return EMAIL_REGEX.test(val.trim());
-  };
+  const selectedPlan = pricingConfig.plans.find((p) => p.id === selectedPlanId) ?? pricingConfig.plans[0];
+  const isValid = (val: string) => EMAIL_REGEX.test(val.trim());
 
   const handleBlur = () => {
-    if (email.trim().length > 0 && !validateEmail(email)) {
-      setFormState('validating');
-      setErrorMsg(messages.errorInvalidEmail);
-    } else if (formState === 'validating') {
-      setFormState('idle');
-      setErrorMsg('');
-    }
+    if (email.trim().length > 0 && !isValid(email)) setFormState('invalid');
+    else if (formState === 'invalid') setFormState('idle');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    // Honeypot check: silently succeed if filled by a bot
+  const submit = async () => {
+    // Bots fill the hidden field: pretend success, send nothing.
     if (honeypot.trim().length > 0) {
       setFormState('success');
       return;
     }
-
-    if (!validateEmail(email)) {
-      setFormState('validating');
-      setErrorMsg(messages.errorInvalidEmail);
+    if (!isValid(email)) {
+      setFormState('invalid');
+      emailRef.current?.focus();
+      return;
+    }
+    if (!formEndpoint) {
+      // Demo mode — be explicit that nothing left the browser.
+      setFormState('demo');
       return;
     }
 
     setFormState('sending');
-    setErrorMsg('');
-
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
     try {
-      // If using the default template placeholder endpoint, simulate completion cleanly
-      if (formEndpoint.includes('example.invalid')) {
-        await new Promise((r) => setTimeout(r, 320));
-        setFormState('success');
-        return;
-      }
-
       const res = await fetch(formEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           email: email.trim(),
-          plan: selectedPlanId,
+          plan: selectedPlan?.id,
           billingPeriod,
           marketingConsent: consent,
+          locale,
         }),
+        signal: controller.signal,
       });
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setFormState('success');
     } catch {
       setFormState('error');
-      setErrorMsg(messages.errorServer);
+    } finally {
+      window.clearTimeout(timer);
     }
   };
+
+  const reset = () => {
+    setFormState('idle');
+    setEmail('');
+    window.setTimeout(() => emailRef.current?.focus(), 0);
+  };
+
+  const showError = formState === 'invalid' || formState === 'error';
+  const errorText = formState === 'invalid' ? messages.errorInvalidEmail : messages.errorServer;
+  const done = formState === 'success' || formState === 'demo';
 
   return (
     <section
@@ -106,191 +99,224 @@ export function CtaSection({
       aria-labelledby="final-cta-heading"
       className="py-16 sm:py-24 border-t border-[var(--color-border-warm)] max-w-[var(--container-max)] mx-auto px-[var(--side-margin)]"
     >
-      <div className="p-6 sm:p-10 rounded-[2px] border-2 border-[var(--color-ink-blue)] bg-[var(--color-card)] shadow-[var(--shadow-card)] max-w-3xl mx-auto">
-        <h2
-          id="final-cta-heading"
-          className="font-serif text-[length:var(--text-h1)] leading-[var(--leading-h1)] text-[var(--color-ink)]"
-        >
-          <span>{messages.headlineBefore}</span>
-          <em className="italic font-normal text-[var(--color-ink-blue)]">
-            {messages.headlineItalic}
-          </em>
-          <span>{messages.headlineAfter}</span>
-        </h2>
+      <Reveal className="relative max-w-3xl mx-auto">
+        {/* Tape strips holding the dispatch card to the page */}
+        <span aria-hidden="true" className="hidden sm:block absolute -top-3 start-10 w-20 h-6 bg-[var(--color-tape)] -rotate-3 z-10 border border-[color-mix(in_srgb,var(--color-border-warm)_50%,transparent)]" />
+        <span aria-hidden="true" className="hidden sm:block absolute -top-3 end-12 w-20 h-6 bg-[var(--color-tape)] rotate-2 z-10 border border-[color-mix(in_srgb,var(--color-border-warm)_50%,transparent)]" />
 
-        {/* Synced Plan & Billing Selector */}
-        <div className="mt-4 pt-3 border-t border-dashed border-[var(--color-border-warm)] flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[var(--color-ink-muted)] me-1">Plan:</span>
-            {PLAN_OPTIONS.map((opt) => {
-              const active = selectedPlanId === opt.id;
-              return (
+        <div className="fn-paper-grain p-6 sm:p-10 rounded-[3px] border-2 border-[var(--color-ink-blue)] bg-[var(--color-card)] shadow-[var(--shadow-card)]">
+          <InkHeading
+            id="final-cta-heading"
+            seed={89}
+            before={messages.headlineBefore}
+            italic={messages.headlineItalic}
+            after={messages.headlineAfter}
+            className="text-[length:var(--text-h1)] leading-[var(--leading-h1)]"
+          />
+
+          {/* Plan + billing, kept in sync with the Pricing section */}
+          <div className="mt-6 pt-4 border-t border-dashed border-[var(--color-border-warm)] flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+            <div role="radiogroup" aria-label={ui.cta.planLabel} className="flex flex-wrap items-center gap-1.5">
+              <span aria-hidden="true" className="text-[var(--color-ink-muted)] me-1">{ui.cta.planLabel}:</span>
+              {pricingConfig.plans.map((plan) => {
+                const active = selectedPlan?.id === plan.id;
+                const price = computePlanPricing({
+                  monthlyPriceInBase: plan.monthlyPricePerUser,
+                  yearlyDiscountPercent: pricingConfig.yearlyDiscountPercent,
+                  currency,
+                  locale,
+                });
+                const shown = billingPeriod === 'yearly' ? price.formattedEffectiveMonthly : price.formattedMonthly;
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setSelectedPlanId(plan.id)}
+                    disabled={done}
+                    className={`fn-press px-2.5 py-1.5 rounded-[3px] border transition-colors disabled:opacity-60 ${
+                      active
+                        ? 'border-[var(--color-ink-blue)] bg-[var(--color-ink-blue)] text-[var(--color-card)] font-semibold'
+                        : 'border-[var(--color-border-warm)] bg-[var(--color-page)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                    }`}
+                  >
+                    {plan.name} <span className="opacity-80">({shown})</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div role="radiogroup" aria-label={ui.cta.billingLabel} className="inline-flex p-0.5 rounded-[3px] border border-[var(--color-border-warm)] bg-[var(--color-page)]">
+              {(['monthly', 'yearly'] as const).map((period) => (
                 <button
-                  key={opt.id}
+                  key={period}
                   type="button"
-                  onClick={() => setSelectedPlanId(opt.id)}
-                  aria-pressed={active}
-                  className={`px-2.5 py-1 rounded-[2px] border cursor-pointer transition-colors ${
-                    active
-                      ? 'border-[var(--color-ink-blue)] bg-[var(--color-ink-blue)] text-[var(--color-card)] font-semibold'
-                      : 'border-[var(--color-border-warm)] bg-[var(--color-page)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                  role="radio"
+                  aria-checked={billingPeriod === period}
+                  disabled={done}
+                  onClick={() => setBillingPeriod(period)}
+                  className={`px-2.5 py-1 rounded-[2px] transition-colors disabled:opacity-60 ${
+                    billingPeriod === period
+                      ? 'bg-[var(--color-card)] text-[var(--color-ink-blue)] font-semibold shadow-[0_1px_0_var(--color-border-warm)]'
+                      : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
                   }`}
                 >
-                  {opt.label}
+                  {period === 'monthly'
+                    ? ui.cta.billingMonthly
+                    : fill(ui.cta.billingYearly, { discount: pricingConfig.yearlyDiscountPercent })}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              setBillingPeriod(billingPeriod === 'monthly' ? 'yearly' : 'monthly')
-            }
-            className="px-2.5 py-1 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-page)] text-[var(--color-ink-blue)] cursor-pointer hover:border-[var(--color-ink-blue)]"
-          >
-            Billing: {billingPeriod === 'monthly' ? 'Monthly' : 'Yearly (-20%)'}
-          </button>
-        </div>
-
-        {formState === 'success' ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mt-6 p-4 rounded-[2px] border border-[var(--color-green-pen)] bg-[var(--color-green-pen-soft)] flex items-center justify-between gap-4"
-          >
-            <div className="flex items-center gap-4">
-              {/* Folding paper plane SVG */}
-              <svg
-                width="36"
-                height="36"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--color-green-pen)"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="shrink-0 transition-transform duration-500 translate-x-1 -translate-y-0.5"
-              >
-                <path d="M22 2L11 13" />
-                <path d="M22 2L15 22L11 13L2 9L22 2Z" />
-              </svg>
-              <p className="font-sans text-sm text-[var(--color-ink)] leading-relaxed">
-                {messages.successMessage.replace('{email}', contactEmail)} (Plan:{' '}
-                <strong className="uppercase">{selectedPlanId}</strong>)
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setFormState('idle');
-                setEmail('');
-              }}
-              className="px-2.5 py-1 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-card)] font-mono text-xs text-[var(--color-ink)] cursor-pointer"
+          {done ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mt-6 p-4 rounded-[3px] border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                formState === 'demo'
+                  ? 'border-[var(--color-red-pencil)] bg-[var(--color-red-pencil-soft)]'
+                  : 'border-[var(--color-green-pen)] bg-[var(--color-green-pen-soft)]'
+              }`}
             >
-              Reset
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-            {/* Hidden honeypot field (Part 4.12) */}
-            <div className="sr-only" aria-hidden="true">
-              <label htmlFor="cta-hp-field">{messages.honeypotLabel}</label>
-              <input
-                id="cta-hp-field"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
-              <div className="flex-1">
-                <label
-                  htmlFor="cta-email-input"
-                  className="block font-mono text-xs text-[var(--color-ink)] font-medium mb-1.5"
+              <div className="flex items-start gap-4">
+                <svg
+                  width="40"
+                  height="40"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke={formState === 'demo' ? 'var(--color-red-pencil)' : 'var(--color-green-pen)'}
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="fn-plane shrink-0 rtl:-scale-x-100"
                 >
-                  {messages.emailLabel}
-                </label>
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+                </svg>
+                <div className="space-y-1 font-sans text-sm text-[var(--color-ink)] leading-relaxed">
+                  {formState === 'demo' ? (
+                    <p className="font-medium">{ui.cta.demoMode}</p>
+                  ) : (
+                    <p>{messages.successMessage.replace('{email}', contactEmail)}</p>
+                  )}
+                  <p className="font-mono text-xs text-[var(--color-ink-muted)]">
+                    {fill(ui.cta.successPlan, { plan: selectedPlan?.name ?? '' })}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={reset}
+                className="fn-press shrink-0 px-3 py-1.5 rounded-[3px] border border-[var(--color-border-warm)] bg-[var(--color-card)] font-mono text-xs text-[var(--color-ink)]"
+              >
+                {ui.cta.reset}
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submit();
+              }}
+              noValidate
+              className="mt-6 space-y-4"
+            >
+              {/* Honeypot: hidden from people and assistive tech */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="cta-hp-field">{messages.honeypotLabel}</label>
                 <input
-                  id="cta-email-input"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onBlur={handleBlur}
-                  placeholder={messages.emailPlaceholder}
-                  aria-invalid={
-                    formState === 'validating' || formState === 'error'
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-page)] font-sans text-sm text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-ink-blue)]"
+                  id="cta-hp-field"
+                  name="company_website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
                 />
               </div>
 
-              <div className="relative flex items-center gap-2">
-                <div aria-hidden="true" className="hidden md:block">
-                  <AnnotationMark
-                    kind="arrow"
-                    seed={912}
-                    width={42}
-                    height={22}
-                    color="ink-blue"
-                    flipRtl={isRtl}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                <div className="flex-1">
+                  <label htmlFor="cta-email-input" className="block font-mono text-xs text-[var(--color-ink)] font-medium mb-1.5">
+                    {messages.emailLabel}
+                  </label>
+                  <input
+                    ref={emailRef}
+                    id="cta-email-input"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    spellCheck={false}
+                    required
+                    maxLength={254}
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (formState === 'invalid' && isValid(e.target.value)) setFormState('idle');
+                    }}
+                    onBlur={handleBlur}
+                    placeholder={messages.emailPlaceholder}
+                    aria-invalid={showError}
+                    aria-describedby={showError ? 'cta-error' : 'cta-note'}
+                    className="w-full px-3.5 py-3 rounded-[3px] border border-[var(--color-border-warm)] bg-[var(--color-page)] font-sans text-base text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] aria-[invalid=true]:border-[var(--color-red-pencil)]"
                   />
                 </div>
-                <button
-                  type="submit"
-                  disabled={formState === 'sending'}
-                  className="px-6 py-2.5 rounded-[2px] bg-[var(--color-ink-blue)] text-[var(--color-card)] font-sans text-sm font-medium cursor-pointer hover:opacity-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink-blue)]"
-                >
-                  {formState === 'sending'
-                    ? messages.sending
-                    : messages.submitButton}
-                </button>
-              </div>
-            </div>
 
-            {/* Error or inline validation message */}
-            {(formState === 'validating' || formState === 'error') && errorMsg && (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[2px] bg-[var(--color-red-pencil-soft)] border border-[var(--color-red-pencil)] font-mono text-xs text-[var(--color-red-pencil)]"
-              >
-                <span>{errorMsg}</span>
-                {formState === 'error' && (
+                <div className="relative flex items-center gap-2">
+                  <div aria-hidden="true" className="hidden md:block">
+                    <AnnotationMark kind="arrow" seed={912} width={46} height={24} color="ink-blue" flipRtl={isRtl} />
+                  </div>
                   <button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="underline font-semibold cursor-pointer"
+                    type="submit"
+                    disabled={formState === 'sending'}
+                    aria-busy={formState === 'sending'}
+                    className="fn-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[3px] bg-[var(--color-ink-blue)] text-[var(--color-card)] font-sans text-base font-medium hover:opacity-95 disabled:opacity-70"
                   >
-                    {messages.retryButton}
+                    {formState === 'sending' && (
+                      <span aria-hidden="true" className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-e-transparent animate-spin" />
+                    )}
+                    {formState === 'sending' ? messages.sending : messages.submitButton}
                   </button>
-                )}
+                </div>
               </div>
-            )}
 
-            {/* Separate unticked marketing consent checkbox & No card needed note */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-              <label className="inline-flex items-start gap-2 font-sans text-xs text-[var(--color-ink-muted)] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-0.5 accent-[var(--color-ink-blue)]"
-                />
-                <span>{messages.consentLabel}</span>
-              </label>
+              {showError && (
+                <div
+                  id="cta-error"
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[3px] bg-[var(--color-red-pencil-soft)] border border-[var(--color-red-pencil)] font-mono text-xs text-[var(--color-red-pencil)]"
+                >
+                  <span>{errorText}</span>
+                  {formState === 'error' && (
+                    <button type="button" onClick={() => void submit()} className="underline underline-offset-4 font-semibold">
+                      {messages.retryButton}
+                    </button>
+                  )}
+                </div>
+              )}
 
-              <span className="font-mono text-xs text-[var(--color-ink-muted)]">
-                {messages.noCardNeeded}
-              </span>
-            </div>
-          </form>
-        )}
-      </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <label className="inline-flex items-start gap-2 font-sans text-sm text-[var(--color-ink-muted)]">
+                  <input
+                    type="checkbox"
+                    name="marketing_consent"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-1 w-4 h-4 accent-[var(--color-ink-blue)]"
+                  />
+                  <span>{messages.consentLabel}</span>
+                </label>
+                <span id="cta-note" className="font-mono text-xs text-[var(--color-ink-muted)]">
+                  {messages.noCardNeeded}
+                </span>
+              </div>
+            </form>
+          )}
+        </div>
+      </Reveal>
     </section>
   );
 }

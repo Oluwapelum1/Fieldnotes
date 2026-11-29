@@ -4,11 +4,12 @@ A buyer can retarget the entire **Fieldnotes** site to a different product by ed
 
 | File | Purpose | Key Validation Rules |
 | :--- | :--- | :--- |
-| `config/site.json` | Product name, tagline, locales, theme/motion defaults, form endpoint, contact emails, standing AI disclosure | `standingAiDisclosure` is required unless `disableDisclosureReason` is provided; `showScriptedTag` cannot be `false` unless `liveEngineActive` is `true`. |
+| `config/site.json` | Product name, tagline, `siteUrl`, `description`, locales, theme/motion defaults, form endpoint, contact emails, standing AI disclosure | `siteUrl` must be absolute with no trailing slash; `formEndpoint` is a URL or `""` (demo mode); `standingAiDisclosure` is required unless `disableDisclosureReason` is provided; `showScriptedTag` cannot be `false` unless `liveEngineActive` is `true`. |
+| `messages/*.json` | All interface copy per locale; the `ui` block holds shared strings (header, controls, SEO title/description, privacy page) | `tests/production.test.ts` fails if any locale is missing a key or drops a `{placeholder}`. |
 | `config/scenarios/*.json` | Per-language demo scenarios (`en`, `es`, `de`, `ar`, `ja`) | Every claim segment must have `sources` (pointing to valid `inputBlocks`) or `claimType` set to `"inferred"` or `"unknown"`. Every `stepId` must exist. |
 | `config/limits.json` | Honest limitations table | At least 3 entries; `lastReviewed` dates must be `YYYY-MM-DD`. |
 | `config/data-journey.json` | 5 data lifecycle stages, regions, retention days, subprocessors | Each node must have an `evidenceUrl` or `placeholder: true`. Placeholders block production builds unless `allowPlaceholdersInProduction: true`. |
-| `config/integrations.json` | 15 integrations across 5 categories (`Email`, `Docs`, `Chat`, `CRM`, `Storage`) | Invented geometric glyphs only; flagged `sample: true` until replaced. |
+| `config/integrations.json` | 1–40 integrations across 1–8 categories (sample ships 15 across `Email`, `Docs`, `Chat`, `CRM`, `Storage`) | Every item's `category` must be listed in `categories`; the star chart lays out any count without overlaps. Invented geometric glyphs only; flagged `sample: true` until replaced. |
 | `config/pricing.json` | Free, Team, and Business plans, yearly discount %, cancellation & refund policy, word comparison rows | `yearlyDiscountPercent` in `0..100`; `mostTeamsStartHere` requires `mostTeamsEvidenceUrl`. |
 | `config/changelog.json` | Dated release entries with `New`, `Improved`, `Fixed` tags | Sorted descending by `YYYY-MM-DD`; percentage speedup claims fail without `evidenceUrl`. |
 | `config/faq.json` | 8+ questions and answers per locale | Any item with `isDataQuestion: true` must specify a valid `dataJourneyNodeRef`. |

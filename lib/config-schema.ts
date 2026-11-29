@@ -8,6 +8,11 @@ export const SiteConfigSchema = z
   .object({
     productName: z.string().min(1, 'productName cannot be empty'),
     tagline: z.string().min(1, 'tagline cannot be empty'),
+    siteUrl: z
+      .string()
+      .url('siteUrl must be the absolute production URL, e.g. https://fieldnotes.app')
+      .refine((v) => !v.endsWith('/'), 'siteUrl must not end with a slash'),
+    description: z.string().min(20, 'description should be a full sentence for search results'),
     defaultLocale: SupportedLocaleSchema,
     locales: z.array(SupportedLocaleSchema).min(1),
     defaultTheme: z.enum(['paper', 'night']),
@@ -17,7 +22,8 @@ export const SiteConfigSchema = z
     allowCustomInputInDemo: z.boolean().default(true),
     allowPlaceholdersInProduction: z.boolean().default(false),
     failOnSampleInProduction: z.boolean().default(false),
-    formEndpoint: z.string().url('formEndpoint must be a valid URL'),
+    // Empty string = demo mode: the signup form validates input but clearly states nothing was sent.
+    formEndpoint: z.union([z.string().url('formEndpoint must be a valid URL'), z.literal('')]),
     contactEmail: z.string().email('contactEmail must be a valid email'),
     securityContactEmail: z.string().email('securityContactEmail must be a valid email'),
     reportLimitationUrl: z.string().min(1),
@@ -234,7 +240,7 @@ export type DataJourneyConfig = z.infer<typeof DataJourneyConfigSchema>;
 export const IntegrationItemSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  category: z.enum(['Email', 'Docs', 'Chat', 'CRM', 'Storage']),
+  category: z.string().min(1),
   glyph: z.enum([
     'envelope-grid',
     'tray-stack',
@@ -259,11 +265,23 @@ export const IntegrationItemSchema = z.object({
   sample: z.boolean().default(true),
 });
 
-export const IntegrationsConfigSchema = z.object({
-  sample: z.boolean().default(true),
-  categories: z.array(z.enum(['Email', 'Docs', 'Chat', 'CRM', 'Storage'])).length(5),
-  items: z.array(IntegrationItemSchema).length(15),
-});
+export const IntegrationsConfigSchema = z
+  .object({
+    sample: z.boolean().default(true),
+    categories: z.array(z.string().min(1)).min(1).max(8),
+    items: z.array(IntegrationItemSchema).min(1).max(40),
+  })
+  .superRefine((data, ctx) => {
+    data.items.forEach((item, idx) => {
+      if (!data.categories.includes(item.category)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['items', idx, 'category'],
+          message: `Integration "${item.id}" uses category "${item.category}", which is not listed in "categories".`,
+        });
+      }
+    });
+  });
 export type IntegrationsConfig = z.infer<typeof IntegrationsConfigSchema>;
 
 export const PlanSchema = z

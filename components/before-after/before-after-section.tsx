@@ -7,6 +7,8 @@ import { mulberry32 } from '@/lib/annotations/prng';
 import { useNotebook } from '../notebook-context';
 import { AnnotationMark } from '../annotations/annotation-mark';
 import { SampleTag } from '../annotations/sample-tag';
+import { InkHeading } from '../motion/ink-heading';
+import { fill, useUi } from '../ui-messages-context';
 
 type GroupKey = 'Billing' | 'Bugs' | 'Questions' | 'Other';
 
@@ -71,6 +73,7 @@ export function BeforeAfterSection({
   sampleLabel,
 }: BeforeAfterSectionProps) {
   const { motion, isRtl } = useNotebook();
+  const ui = useUi();
   const sectionRef = useRef<HTMLElement | null>(null);
   const animRafRef = useRef<number | null>(null);
 
@@ -91,9 +94,13 @@ export function BeforeAfterSection({
     return SLIP_DATA.map((item, idx) => {
       const colIndex = GROUP_ORDER.indexOf(item.group);
       const rowInCol = counters[item.group]++;
-      const chaosX = (rng() * 2 - 1) * 165 + (1.5 - colIndex) * 85;
-      const chaosY = (rng() * 2 - 1) * 85 + (2 - rowInCol) * 22;
-      const chaosDeg = Number(((rng() * 2 - 1) * 6).toFixed(2));
+      // Pull every slip toward the middle of the desk so the start state reads as one messy pile.
+      // Columns mirror in RTL, so the pull toward the centre must mirror too.
+      const towardCentreX = (1.5 - colIndex) * 175 * (isRtl ? -1 : 1);
+      const towardCentreY = (3.2 - rowInCol) * 46;
+      const chaosX = towardCentreX + (rng() * 2 - 1) * 120 * (isRtl ? -1 : 1);
+      const chaosY = towardCentreY + (rng() * 2 - 1) * 70 + 40;
+      const chaosDeg = Number(((rng() * 2 - 1) * 14).toFixed(2));
       return {
         id: `slip-${idx + 1}`,
         sender: item.sender,
@@ -106,7 +113,7 @@ export function BeforeAfterSection({
         chaosDeg,
       };
     });
-  }, []);
+  }, [isRtl]);
 
   useEffect(() => {
     if (motion === 'off' || manualOverride !== null || isAnimatingPlay) {
@@ -194,7 +201,7 @@ export function BeforeAfterSection({
       ref={sectionRef}
       aria-labelledby="before-after-heading"
       className={`relative border-t border-[var(--color-border-warm)] ${
-        motion === 'off' ? 'py-16 sm:py-24' : 'min-h-[140vh] lg:min-h-[175vh] py-16'
+        motion === 'off' ? 'py-16 sm:py-24' : 'py-16 sm:py-24 lg:min-h-[165vh]'
       }`}
     >
       <div
@@ -205,16 +212,14 @@ export function BeforeAfterSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Narrow 3-column margin column */}
           <div className="lg:col-span-3 space-y-4">
-            <h2
+            <InkHeading
               id="before-after-heading"
-              className="font-serif text-[length:var(--text-h1)] leading-[var(--leading-h1)] text-[var(--color-ink)]"
-            >
-              <span>{messages.headlineBefore}</span>
-              <em className="italic font-normal text-[var(--color-ink-blue)]">
-                {messages.headlineItalic}
-              </em>
-              <span>{messages.headlineAfter}</span>
-            </h2>
+              seed={31}
+              before={messages.headlineBefore}
+              italic={messages.headlineItalic}
+              after={messages.headlineAfter}
+              className="text-[length:var(--text-h1-side)] leading-[var(--leading-h1)]"
+            />
 
             <p className="font-sans text-sm text-[var(--color-ink-muted)] leading-relaxed">
               {messages.marginExplanation}
@@ -253,16 +258,16 @@ export function BeforeAfterSection({
                 onClick={playChaosToCalmAnimation}
                 className="px-3 py-1.5 rounded-[2px] bg-[var(--color-ink-blue)] text-[var(--color-card)] font-mono text-xs font-medium hover:opacity-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-ink-blue)]"
               >
-                ▶ Replay sorting sweep
+                <span aria-hidden="true" className="me-1">▶</span>{ui.beforeAfter.replaySweep}
               </button>
             </div>
 
             {/* Interactive scrub slider */}
             <div className="p-3 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-card)] space-y-1.5">
               <div className="flex items-center justify-between font-mono text-[11px] text-[var(--color-ink-muted)]">
-                <label htmlFor="chaos-calm-slider">Chaos ↔ Calm scrub</label>
+                <label htmlFor="chaos-calm-slider">{ui.beforeAfter.scrubLabel}</label>
                 <span className="font-semibold text-[var(--color-ink-blue)]">
-                  {Math.round(t * 100)}% sorted
+                  {fill(ui.beforeAfter.sortedPercent, { percent: Math.round(t * 100) })}
                 </span>
               </div>
               <input
@@ -308,7 +313,7 @@ export function BeforeAfterSection({
           </div>
 
           {/* Wide 9-column stage for the 24 paper slips */}
-          <div className="lg:col-span-9 p-4 sm:p-6 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-card)] shadow-[var(--shadow-card)] overflow-hidden space-y-4">
+          <div className="lg:col-span-9 p-4 sm:p-6 rounded-[2px] border border-[var(--color-border-warm)] bg-[var(--color-card)] shadow-[var(--shadow-card)] overflow-hidden space-y-4 fn-paper-grain">
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               {GROUP_ORDER.map((groupKey) => {
                 const groupSlips = slips.filter((s) => s.group === groupKey);
@@ -335,7 +340,7 @@ export function BeforeAfterSection({
                       </span>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       {groupSlips.map((slip) => {
                         const dx = Math.round(slip.chaosX * (1 - t));
                         const dy = Math.round(slip.chaosY * (1 - t));
@@ -350,7 +355,7 @@ export function BeforeAfterSection({
                             style={{
                               transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${deg}deg)`,
                             }}
-                            className={`w-full text-start p-2 rounded-[2px] border bg-[var(--color-page)] shadow-2xs cursor-pointer transition-colors will-change-transform ${
+                            className={`w-full text-start px-2 py-1.5 rounded-[2px] border bg-[var(--color-page)] shadow-[0_6px_14px_-10px_rgba(28,27,24,0.45)] cursor-pointer transition-colors will-change-transform ${
                               isSlipSelected
                                 ? 'border-2 border-[var(--color-ink-blue)] bg-[var(--color-card-elevated)] z-10 relative'
                                 : 'border-[var(--color-border-warm)] hover:border-[var(--color-ink-blue)]/60'
@@ -364,7 +369,7 @@ export function BeforeAfterSection({
                                 {localizedGroupTitle}
                               </span>
                             </div>
-                            <p className="mt-0.5 font-sans text-xs text-[var(--color-ink)] leading-snug line-clamp-2">
+                            <p className="mt-0.5 font-sans text-xs text-[var(--color-ink)] leading-snug line-clamp-2 xl:line-clamp-1">
                               {slip.subject}
                             </p>
                           </button>
@@ -391,7 +396,7 @@ export function BeforeAfterSection({
                   </span>
                 </div>
                 <span className="px-2 py-0.5 rounded-[2px] bg-[var(--color-green-pen-soft)] border border-[var(--color-green-pen)] text-[var(--color-green-pen)]">
-                  Routed → {messages.groups[selectedSlip.group] ?? selectedSlip.group}
+                  {fill(ui.beforeAfter.routedTo, { group: messages.groups[selectedSlip.group] ?? selectedSlip.group })}
                 </span>
               </div>
             )}

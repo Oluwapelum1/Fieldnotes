@@ -13,6 +13,7 @@ import {
   questionMark,
   computeStrokeDurationMs,
 } from '@/lib/annotations/paths';
+import { useInView } from '../motion/use-in-view';
 
 export type AnnotationMarkKind =
   | 'wobbly-line'
@@ -100,30 +101,33 @@ export function AnnotationMark({
 
   const approxLen = Math.hypot(width, height) * 2.4;
   const durationMs = computeStrokeDurationMs(approxLen);
+  const { ref, inView } = useInView<SVGSVGElement>({ threshold: 0.4, rootMargin: '0px' });
 
   return (
     <svg
+      ref={ref}
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       fill="none"
       aria-hidden="true"
       focusable="false"
-      className={`pointer-events-none select-none overflow-visible ${className}`}
+      className={`fn-annotation pointer-events-none select-none overflow-visible shrink-0 ${className}`}
+      data-drawn={!animate || inView || undefined}
     >
       <path
         d={pathData}
+        pathLength={1}
         stroke={COLOR_MAP[color]}
         strokeWidth={1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
         style={
           animate
-            ? {
-                strokeDasharray: approxLen,
-                strokeDashoffset: 0,
-                animation: `fn-draw-stroke ${durationMs}ms var(--ease-ink) both`,
-              }
+            ? ({
+                strokeDasharray: 1,
+                ['--fn-stroke-ms' as string]: `${durationMs}ms`,
+              } as React.CSSProperties)
             : undefined
         }
       />

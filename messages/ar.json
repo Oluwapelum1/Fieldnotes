@@ -215,6 +215,145 @@
     "linkAccessibility": "بيان إمكانية الوصول (WCAG 2.2 AA)",
     "linkSecurityTxt": "الإبلاغ عن ثغرة أمنية (security.txt)",
     "lastUpdatedPrefix": "آخر تحديث:"
+  },
+  "ui": {
+    "meta": {
+      "title": "شاهد بالضبط ما يفعله قبل أن تشترك",
+      "description": "مساحة عمل بالذكاء الاصطناعي تُظهر عملها وتذكر مصادرها وتلتزم الصراحة: شاهد تشغيلًا تجريبيًا، وافتح كل خطوة، واقرأ الحدود المعروفة، واعرف أين تذهب بياناتك.",
+      "ogAlt": "Fieldnotes — دفتر مختبر يُظهر عمله"
+    },
+    "common": {
+      "sampleTitle": "بيانات تجريبية مرفقة بالقالب. استبدلها في الإعدادات قبل الإطلاق.",
+      "close": "إغلاق",
+      "selected": "محدد",
+      "backHome": "العودة إلى الدفتر"
+    },
+    "header": {
+      "settings": "الإعدادات",
+      "settingsLabel": "إعدادات الدفتر",
+      "themeLabel": "المظهر",
+      "menu": "القائمة"
+    },
+    "hero": {
+      "playbackLabel": "عناصر التحكم في تشغيل العرض",
+      "speedLabel": "سرعة التشغيل {speed}x",
+      "stepLabel": "الخطوة {n}",
+      "cardLabel": "بطاقة",
+      "configError": "تعذّر تحميل سيناريوهات العرض.",
+      "measuredLocally": "قيس محليًا: {lines} سطر · {words} كلمة · {chars} حرف",
+      "structurePreview": "معاينة خطوات البنية",
+      "exampleChips": "أمثلة على الشارات في المنتج الفعلي",
+      "scrollHint": "مرّر لتشاهده وهو يعمل"
+    },
+    "beforeAfter": {
+      "replaySweep": "أعد الفرز",
+      "scrubLabel": "كومة ↔ خطة",
+      "sortedPercent": "تم فرز {percent}%",
+      "routedTo": "صُنّف ضمن {group}"
+    },
+    "constellation": {
+      "clickHint": "اختر موصّلًا لقراءة نطاقه الدقيق",
+      "categoriesLabel": "فئات التكامل",
+      "all": "الكل ({count})",
+      "pausePulses": "إيقاف النبضات مؤقتًا",
+      "resumePulses": "استئناف النبضات",
+      "ledgerHeading": "سجل الأذونات ({count})",
+      "diagramLabel": "خريطة التكاملات المتصلة بمساحة عملك",
+      "honestNote": "كل موصّل اختياري ومحصور فيما هو مذكور هنا."
+    },
+    "limits": {
+      "statusLimitation": "تحقق · قيد",
+      "statusPlanned": "مخطط له",
+      "statusFixed": "تم الإصلاح",
+      "reportPrompt": "صف الحالة الحدّية التي لاحظتها:",
+      "reportPlaceholder": "مثال: ترويسة جدول مدوّرة في ملف PDF…",
+      "reportSubmit": "افتح مسودة بريد",
+      "reportHint": "يفتح تطبيق البريد لديك مع هذه الملاحظة. لا تُرسل هذه الصفحة أي شيء."
+    },
+    "dataJourney": {
+      "deletionHeading": "كيف يعمل الحذف",
+      "deletionBody": "أرسل طلبًا وستُحذف مساحة العمل في {region}. تُمسح البيانات الحية فورًا، وتنتهي النسخ الاحتياطية المشفّرة خلال 7 أيام.",
+      "exportHeading": "كيف يعمل التصدير",
+      "exportBody": "أرسل طلبًا لتحصل على كل تشغيل وشارة مصدر وسجل خطوات في {region} بصيغتي JSON وMarkdown.",
+      "sendRequest": "أرسل الطلب",
+      "activeParameters": "المعايير النشطة",
+      "regionLabel": "المنطقة",
+      "retentionLabel": "مدة الاحتفاظ",
+      "retentionDays": "{days} يومًا",
+      "subprocessorsLabel": "المعالجون الفرعيون",
+      "stageLabel": "المرحلة {n} من {total}"
+    },
+    "calculator": {
+      "formula": "الإجمالي الشهري = الفريق × الساعات/أسبوع × الأجر × 4.33 × [0.60 … 1.00]",
+      "summaryTitle": "تقدير قيمة Fieldnotes",
+      "summaryTeam": "حجم الفريق",
+      "summaryHours": "الساعات الموفّرة لكل شخص أسبوعيًا",
+      "summaryRate": "تكلفة الساعة",
+      "summaryPlan": "الخطة",
+      "copyFailed": "تعذّر النسخ. حدّد الأرقام وانسخها يدويًا."
+    },
+    "pricing": {
+      "billingLabel": "دورة الفوترة",
+      "currencyLabel": "عملة الأسعار",
+      "capability": "الميزة",
+      "compareHint": "المقارنة: {plan}",
+      "notIncluded": "غير مشمول"
+    },
+    "changelog": {
+      "filterLabel": "تصفية التحديثات",
+      "tagNew": "جديد",
+      "tagImproved": "محسّن",
+      "tagFixed": "تم الإصلاح"
+    },
+    "faq": {
+      "listLabel": "الأسئلة الشائعة",
+      "writing": "جارٍ كتابة الإجابة"
+    },
+    "sourceChip": {
+      "unknownExplanation": "مُعلَّم ليتحقق منه إنسان: لا يذكر أي سطر في المدخلات هذه القيمة.",
+      "inferredExplanation": "مستنتج من هذه الأسطر وليس مذكورًا صراحة."
+    },
+    "cta": {
+      "planLabel": "الخطة",
+      "billingLabel": "الفوترة",
+      "billingMonthly": "شهري",
+      "billingYearly": "سنوي (−{discount}%)",
+      "reset": "ابدأ من جديد",
+      "demoMode": "وضع العرض: لا توجد نقطة تسجيل مهيأة، لذا لم يُرسل شيء. اضبط formEndpoint في config/site.json للإطلاق.",
+      "successPlan": "الخطة: {plan}"
+    },
+    "footer": {
+      "linkDemo": "العرض الحي",
+      "linkLimits": "الحدود المعروفة",
+      "linkPricing": "الأسعار والحاسبة",
+      "linkSubprocessors": "قائمة المعالجين الفرعيين",
+      "linkRequestDeletion": "طلب حذف البيانات",
+      "linkExport": "تصدير بيانات مساحة العمل",
+      "languageLabel": "اللغة",
+      "currencyLabel": "العملة",
+      "backToTop": "العودة إلى الأعلى"
+    },
+    "privacy": {
+      "templateNotice": "تنبيه القالب: تحتوي هذه الصفحة على حقول للتعبئة ومعالجين فرعيين تجريبيين. اطلب من مستشار قانوني مؤهل مراجعة كل بيان عن البيانات والأمان قبل النشر.",
+      "securityHeading": "الإبلاغ عن مشكلة أمنية",
+      "securityBody": "هل وجدت ثغرة أو خطأ في التعامل مع البيانات؟ راسل جهة الاتصال الأمنية على {email}. قبل الإطلاق، استبدل القيم المؤقتة في public/.well-known/security.txt ببيانات اتصال ومفاتيح حقيقية.",
+      "a11yBody": "صُمم Fieldnotes لتباين ألوان WCAG 2.2 AA والاستخدام الكامل بلوحة المفاتيح وتقليل الحركة في دفتري الورق والليل. كل علامة مرسومة يدويًا زخرفية ومرفقة بنص واضح. إن واجهتك عقبة، راسلنا على {email}."
+    },
+    "structure": {
+      "notice": "هذا العرض مُعَدّ مسبقًا، لذا لا يستطيع قراءة نصك. إليك ما سيعرضه المنتج الفعلي: الخطوات والمصادر وكل ما ليس متأكدًا منه.",
+      "countLabel": "عدّ البنية",
+      "countDetail": "{lines} سطر و{words} كلمة قيست محليًا",
+      "boundaryLabel": "علامات الحدود",
+      "boundaryMany": "تم تمييز السطر 1 والسطر {last}",
+      "boundaryOne": "تم تمييز السطر 1",
+      "previewLabel": "معاينة المنتج الفعلي",
+      "previewDetail": "بطاقات تجريبية توضح كيف تظهر الخطوات وشارات المصادر والتنبيهات",
+      "chipLine": "السطر 1",
+      "chipLineDesc": "مثال على شارة مصدر تشير إلى سطرك الأول",
+      "chipInferred": "مستنتج",
+      "chipInferredDesc": "مثال على شارة استنتاج عند دمج سطرين",
+      "chipCheck": "تحقق",
+      "chipCheckDesc": "مثال على تنبيه بالقلم الأحمر عندما يلزم التحقق من رقم أو تاريخ"
+    }
   }
 }
-

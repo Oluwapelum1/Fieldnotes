@@ -1,15 +1,15 @@
-// app/[locale]/layout.tsx — Locale wrapper layout setting RTL/LTR direction and NotebookProvider context
+// app/[locale]/layout.tsx — Locale wrapper setting RTL/LTR direction, notebook preferences and localized UI strings
 import React from 'react';
-import {
-  LOCALE_METADATA,
-  SUPPORTED_LOCALES,
-  normalizeLocale,
-} from '@/lib/i18n';
+import { LOCALE_METADATA, SUPPORTED_LOCALES, normalizeLocale } from '@/lib/i18n';
+import { getMessagesForLocale } from '@/lib/config-loader';
 import { NotebookProvider } from '@/components/notebook-context';
+import { UiMessagesProvider } from '@/components/ui-messages-context';
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
 }
+
+export const dynamicParams = false;
 
 export default async function LocaleLayout({
   children,
@@ -24,8 +24,9 @@ export default async function LocaleLayout({
 
   return (
     <div dir={meta.dir} lang={meta.langTag} className="min-h-screen flex flex-col">
-      <NotebookProvider locale={locale}>{children}</NotebookProvider>
+      <UiMessagesProvider messages={getMessagesForLocale(locale).ui}>
+        <NotebookProvider locale={locale}>{children}</NotebookProvider>
+      </UiMessagesProvider>
     </div>
   );
 }
-
