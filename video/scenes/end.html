@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>End card</title>
+<style>
+@font-face { font-family: L; src: url(../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2); font-weight: 200 900; }
+@font-face { font-family: L; font-style: italic; src: url(../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-italic.woff2); font-weight: 200 900; }
+@font-face { font-family: M; src: url(../../node_modules/@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2); font-weight: 300 700; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body { background: #F5F0E3; color: #1C1B18; display: grid; place-items: center; position: relative;
+  background-image:
+    linear-gradient(to right, rgba(106,101,90,.19) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(106,101,90,.19) 1px, transparent 1px),
+    linear-gradient(to right, rgba(106,101,90,.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(106,101,90,.10) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+.rule { position: absolute; top: 0; bottom: 0; left: 150px; width: 3px; background: #C4321E; opacity: .75; }
+.card { text-align: center; }
+.logo { width: 150px; height: 150px; opacity: 0; transform: translateY(20px) rotate(-6deg); }
+h1 { font-family: L; font-style: italic; font-weight: 400; font-size: 210px; line-height: .9; letter-spacing: -.03em; margin: 18px 0 0; opacity: 0; }
+.sig { display: block; margin: 6px auto 0; width: 900px; height: 40px; overflow: visible; }
+.sig path { stroke: #1F4B99; stroke-width: 6; fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.chips { margin-top: 46px; display: flex; gap: 22px; justify-content: center; font-family: M; font-size: 34px; }
+.chip { padding: 12px 24px; border: 2px solid #DCD3BC; background: #FBF8EF; opacity: 0; transform: translateY(16px); }
+.chip b { font-weight: 600; }
+.url { margin-top: 44px; font-family: M; font-size: 30px; color: #1F4B99; opacity: 0; }
+.stamp { position: absolute; right: 230px; top: 170px; font-family: M; font-weight: 700; font-size: 36px; letter-spacing: .1em; color: #C4321E;
+  border: 5px double #C4321E; padding: 10px 22px; transform: rotate(8deg) scale(1.6); opacity: 0; }
+body.go .logo { animation: in .7s cubic-bezier(.3,1.3,.5,1) forwards .05s; }
+body.go h1 { animation: fade .8s cubic-bezier(.22,1,.36,1) forwards .25s; }
+body.go .sig path { animation: draw 1s cubic-bezier(.5,.1,.2,1) forwards .7s; }
+body.go .chip:nth-child(1) { animation: in .5s cubic-bezier(.22,1,.36,1) forwards 1.25s; }
+body.go .chip:nth-child(2) { animation: in .5s cubic-bezier(.22,1,.36,1) forwards 1.55s; }
+body.go .chip:nth-child(3) { animation: in .5s cubic-bezier(.22,1,.36,1) forwards 1.85s; }
+body.go .url { animation: fade .6s ease forwards 2.3s; }
+body.go .stamp { animation: stamp .35s cubic-bezier(.3,1.3,.5,1) forwards 2.6s; }
+@keyframes in { to { opacity: 1; transform: none; } }
+@keyframes fade { to { opacity: 1; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes stamp { to { opacity: .9; transform: rotate(8deg) scale(1); } }
+</style>
+</head>
+<body>
+<div class="rule"></div>
+<div class="stamp">LAB.01</div>
+<div class="card">
+  <img class="logo" src="../../public/icon.svg" alt="">
+  <h1>Fieldnotes</h1>
+  <svg class="sig" viewBox="0 0 600 40" preserveAspectRatio="none"><path pathLength="1" d="M4 24C86 9 168 33 262 18C352 4 444 30 596 12"/></svg>
+  <div class="chips">
+    <span class="chip"><b style="color:#246B41">✓</b> Shown</span>
+    <span class="chip"><b style="color:#1F4B99">⋯</b> Sourced</span>
+    <span class="chip"><b style="color:#C4321E">?</b> Honest</span>
+  </div>
+  <div class="url">fieldnotes-green.vercel.app</div>
+</div>
+<script>window.start = () => document.body.classList.add('go');</script>
+</body>
+</html>
