@@ -32,7 +32,7 @@ fs.mkdirSync(AUDIO, { recursive: true });
 
 async function tts(text, previous, next) {
   const res = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_192`,
+    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
     {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
@@ -67,7 +67,7 @@ for (let i = 0; i < scenes.length; i++) {
 if (process.env.MUSIC !== '0') {
   process.stdout.write('🎵 music bed … ');
   try {
-    const res = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_192', {
+    const res = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128', {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
       body: JSON.stringify({
@@ -81,6 +81,26 @@ if (process.env.MUSIC !== '0') {
     fs.writeFileSync(path.join(AUDIO, 'music.mp3'), Buffer.from(await res.arrayBuffer()));
     console.log('done');
   } catch (err) {
-    console.log(`skipped (${err.message}). The video will use voice only.`);
+    // Free plans can't use the Music API; the Sound Effects API can still make a seamless 22 s loop,
+    // which build.mjs repeats under the voice.
+    console.log(`music API unavailable (${err.message.slice(0, 60)}…), trying a sound-effects loop`);
+    try {
+      const res = await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', {
+        method: 'POST',
+        headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+        body: JSON.stringify({
+          text:
+            'Warm playful indie pop instrumental music loop, plucked acoustic guitar, soft hand claps, light glockenspiel, upright bass, upbeat 104 bpm, no vocals',
+          duration_seconds: 22,
+          prompt_influence: 0.45,
+          loop: true,
+        }),
+      });
+      if (!res.ok) throw new Error(`${res.status}`);
+      fs.writeFileSync(path.join(AUDIO, 'music.mp3'), Buffer.from(await res.arrayBuffer()));
+      console.log('   loop saved');
+    } catch (loopErr) {
+      console.log(`   skipped (${loopErr.message}). The video will use voice only.`);
+    }
   }
 }

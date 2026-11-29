@@ -93,7 +93,7 @@ if (fs.existsSync(music)) {
   ff([
     '-i', aCat, '-stream_loop', '-1', '-i', music,
     '-filter_complex',
-    `[1:a]aresample=48000,volume=0.32,afade=t=in:d=0.8,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2,atrim=0:${total.toFixed(3)}[m];` +
+    `[1:a]aresample=48000,volume=0.22,afade=t=in:d=0.8,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2,atrim=0:${total.toFixed(3)}[m];` +
       `[0:a]asplit=2[v][key];[m][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[duck];` +
       `[duck][v]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=9[out]`,
     '-map', '[out]', '-t', total.toFixed(3), mix,
