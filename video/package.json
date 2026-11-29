@@ -1,0 +1,14 @@
+{
+  "name": "fieldnotes-promo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "voice": "node voice.mjs",
+    "build": "node build.mjs",
+    "all": "node capture.mjs && node voice.mjs && node build.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Intro</title>
+<style>
+@font-face { font-family: L; src: url(../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2); font-weight: 200 900; }
+@font-face { font-family: L; font-style: italic; src: url(../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-italic.woff2); font-weight: 200 900; }
+@font-face { font-family: M; src: url(../../node_modules/@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2); font-weight: 300 700; }
+@font-face { font-family: S; src: url(../../node_modules/@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2); font-weight: 100 900; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body { font-family: S; }
+
+/* ── Part 1: the generic AI landing page, lovingly parodied ── */
+.hype { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 120%, #2a0f5c 0%, #0b0618 55%, #050309 100%); color: #fff; display: grid; place-items: center; }
+.orb { position: absolute; width: 620px; height: 620px; border-radius: 50%; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #f0abfc, #a855f7 35%, #6366f1 60%, transparent 72%);
+  filter: blur(18px); opacity: .85; animation: pulse 2.2s ease-in-out infinite alternate; }
+@keyframes pulse { to { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } }
+.sparkles span { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff; animation: twinkle 1.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .1; transform: scale(.4); } }
+.hype-copy { position: relative; text-align: center; }
+.badge { display: inline-block; padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.07); font-size: 22px; letter-spacing: .04em; }
+.hype h1 { margin: 34px 0 0; font-size: 124px; font-weight: 800; letter-spacing: -.04em; line-height: 1;
+  background: linear-gradient(90deg, #fff, #e9d5ff 40%, #a5b4fc); -webkit-background-clip: text; color: transparent; }
+.hype p { font-size: 34px; color: rgba(255,255,255,.7); margin: 28px 0 0; }
+.word { position: relative; display: inline-block; }
+.strike { position: absolute; left: -4%; top: 52%; width: 108%; height: 30px; overflow: visible; }
+.strike path { stroke: #ff6b55; stroke-width: 9; fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.note { position: absolute; font-family: M; color: #ff8a75; font-size: 30px; opacity: 0; transform: rotate(-4deg); }
+
+/* ── Part 2: the paper wipes in ── */
+.paper { position: absolute; inset: 0; background: #F5F0E3; clip-path: inset(0 100% 0 0); display: grid; place-items: center;
+  background-image:
+    linear-gradient(to right, rgba(106,101,90,.19) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(106,101,90,.19) 1px, transparent 1px),
+    linear-gradient(to right, rgba(106,101,90,.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(106,101,90,.10) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+.paper .rule { position: absolute; top: 0; bottom: 0; left: 150px; width: 3px; background: #C4321E; opacity: .75; }
+.paper h2 { font-family: L; font-weight: 400; font-size: 150px; color: #1C1B18; letter-spacing: -.02em; margin: 0; }
+.paper h2 em { color: #1F4B99; position: relative; }
+.paper h2 em svg { position: absolute; left: 0; bottom: -14px; width: 100%; height: 30px; overflow: visible; }
+.paper h2 em path { stroke: #1F4B99; stroke-width: 5; fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.paper .w { display: inline-block; opacity: 0; transform: translateY(60%); }
+
+body.go .s1 path { animation: draw .35s cubic-bezier(.5,.1,.2,1) forwards 3.4s; }
+body.go .s2 path { animation: draw .35s cubic-bezier(.5,.1,.2,1) forwards 3.75s; }
+body.go .s3 path { animation: draw .35s cubic-bezier(.5,.1,.2,1) forwards 4.1s; }
+body.go .n1 { animation: pop .3s ease-out forwards 4.5s; }
+body.go .n2 { animation: pop .3s ease-out forwards 4.9s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { from { opacity: 0; transform: rotate(-4deg) scale(.8); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+
+body.part2 .hype { display: none; }
+body.part2 .paper { clip-path: inset(0 0 0 0); }
+body.part2.go .paper { clip-path: inset(0 100% 0 0); animation: wipe .55s cubic-bezier(.22,1,.36,1) forwards .05s; }
+body.part2.go .paper .w { animation: rise .6s cubic-bezier(.22,1,.36,1) forwards; }
+body.part2.go .paper em path { animation: draw .7s cubic-bezier(.5,.1,.2,1) forwards 1.25s; }
+@keyframes wipe { to { clip-path: inset(0 0 0 0); } }
+@keyframes rise { to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="hype">
+  <div class="orb"></div>
+  <div class="sparkles" id="sparkles"></div>
+  <div class="hype-copy">
+    <span class="badge">✨ Powered by next-gen AI</span>
+    <h1><span class="word">Supercharge<svg class="strike s1" viewBox="0 0 100 10" preserveAspectRatio="none"><path pathLength="1" d="M1 6C30 2 70 9 99 4"/></svg></span> your workflow</h1>
+    <p><span class="word">Revolutionary.<svg class="strike s2" viewBox="0 0 100 10" preserveAspectRatio="none"><path pathLength="1" d="M1 5C35 8 65 2 99 6"/></svg></span>&nbsp; <span class="word">Seamless.<svg class="strike s3" viewBox="0 0 100 10" preserveAspectRatio="none"><path pathLength="1" d="M1 4C30 8 70 1 99 6"/></svg></span>&nbsp; 10× faster.*</p>
+  </div>
+  <div class="note n1" style="left: 300px; top: 300px;">source?</div>
+  <div class="note n2" style="right: 290px; bottom: 260px;">* says who?</div>
+</div>
+
+<div class="paper">
+  <div class="rule"></div>
+  <h2><span class="w" style="animation-delay:.35s">So</span> <span class="w" style="animation-delay:.47s">we</span> <span class="w" style="animation-delay:.59s">built</span> <span class="w" style="animation-delay:.71s">the</span> <span class="w" style="animation-delay:.83s"><em>opposite.<svg viewBox="0 0 200 12" preserveAspectRatio="none"><path pathLength="1" d="M2 7C50 3 120 11 198 4"/></svg></em></span></h2>
+</div>
+
+<script>
+  const s = document.getElementById('sparkles');
+  for (let i = 0; i < 40; i++) {
+    const d = document.createElement('span');
+    d.style.left = (Math.sin(i * 12.9) * 0.5 + 0.5) * 1920 + 'px';
+    d.style.top = (Math.cos(i * 7.3) * 0.5 + 0.5) * 1080 + 'px';
+    d.style.animationDelay = (i % 7) * 0.23 + 's';
+    s.appendChild(d);
+  }
+  if (location.hash === '#part2') document.body.classList.add('part2');
+  window.start = () => document.body.classList.add('go');
+</script>
+</body>
+</html>
